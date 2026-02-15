@@ -1,7 +1,7 @@
 <% content_for :title, "Recording — #{@memorial.name}" %>
 
 <%#
-  Screen 6: Interview/Recording Session
+  Screen 6: Interview/Recording Session with Streaming Questions + Voice/Text Options
   CRITICAL: Calm and focused. Minimal UI.
   Full viewport height, content centered, max width 600px
 %>
@@ -23,62 +23,113 @@
   </header>
 
   <!-- Main content area -->
-  <main class="flex-1 flex flex-col items-center justify-center px-6 pt-20 pb-40">
+  <main class="flex-1 flex flex-col items-center justify-center px-6 pt-20 pb-32">
     <div class="w-full max-w-[600px] text-center">
       
-      <!-- Question display -->
-      <div id="question-container" class="mb-12">
+      <!-- Question display with streaming typewriter effect -->
+      <div id="question-container" class="mb-12 min-h-[120px] flex items-center justify-center">
         <p id="question-text" class="font-serif text-2xl sm:text-3xl text-[#1E2A4A] leading-relaxed">
-          What's your favorite memory of <%= @memorial.nickname || @memorial.name %>?
+          <!-- Question will be streamed here character by character -->
         </p>
       </div>
 
-      <!-- Recording status indicator -->
-      <div id="waveform-container" class="mb-8 flex justify-center items-end gap-1 h-16">
-        <% 12.times do |i| %>
-          <div class="waveform-bar w-2 bg-gradient-to-t from-[#E87461] to-[#E8A848] rounded-full transition-all duration-150"
-               style="height: 20%; animation-delay: <%= i * 0.05 %>s;"></div>
-        <% end %>
+      <!-- Voice recording status indicator (hidden initially) -->
+      <div id="voice-section" class="hidden">
+        <!-- Organic waveform animation -->
+        <div id="waveform-container" class="mb-6 flex justify-center items-end gap-1 h-12">
+          <% 8.times do |i| %>
+            <div class="waveform-bar w-1.5 bg-gradient-to-t from-[#E87461] to-[#E8A848] rounded-full transition-all duration-200"
+                 style="height: 8px; animation-delay: <%= i * 0.1 %>s;"></div>
+          <% end %>
+        </div>
+
+        <!-- Listening indicator -->
+        <p id="listening-indicator" class="text-[#8B8178] text-sm mb-4 opacity-0 transition-opacity duration-300">
+          I'm listening...
+        </p>
+
+        <!-- Real-time transcription preview -->
+        <div id="transcription-preview" class="min-h-[60px] mb-6">
+          <p id="transcription-text" class="text-[#6B6459] text-base italic opacity-70 leading-relaxed"></p>
+        </div>
       </div>
 
-      <!-- Listening indicator -->
-      <p id="listening-indicator" class="text-[#8B8178] text-sm mb-6 opacity-0 transition-opacity duration-300">
-        I'm listening...
-      </p>
-
-      <!-- Real-time transcription preview -->
-      <div id="transcription-preview" class="min-h-[80px] mb-8">
-        <p class="text-[#6B6459] text-lg italic opacity-70 leading-relaxed"></p>
+      <!-- Text response section (hidden initially) -->
+      <div id="text-section" class="hidden w-full max-w-[500px] mx-auto">
+        <div class="relative">
+          <textarea id="text-response" 
+                    rows="4"
+                    class="w-full p-4 border-2 border-[#E8DFD0] rounded-xl bg-white
+                           focus:border-[#E8A848] focus:ring-4 focus:ring-[#E8A848]/20 focus:outline-none
+                           resize-none text-[#1E2A4A] text-base leading-relaxed
+                           placeholder:text-[#8B8178]"
+                    placeholder="Type your response here..."></textarea>
+          <div class="absolute bottom-2 right-2 text-xs text-[#8B8178]">
+            <span id="char-count">0</span> characters
+          </div>
+        </div>
       </div>
     </div>
   </main>
 
-  <!-- Controls (bottom) -->
-  <div class="fixed bottom-0 left-0 right-0 z-20 px-6 py-8 bg-gradient-to-t from-[#FDF8F3] via-[#FDF8F3] to-transparent">
+  <!-- Response method selection & controls -->
+  <div class="fixed bottom-0 left-0 right-0 z-20 px-6 py-6 bg-gradient-to-t from-[#FDF8F3] via-[#FDF8F3] to-transparent">
     <div class="max-w-[600px] mx-auto text-center">
-      <!-- Main microphone button -->
-      <button type="button" id="mic-button" onclick="toggleRecording()"
-              class="w-20 h-20 mx-auto rounded-full bg-[#FDF8F3] border-4 border-[#E87461] 
-                     flex items-center justify-center
-                     hover:bg-[#E87461] hover:text-white
-                     focus:outline-none focus:ring-4 focus:ring-[#E87461]/30
-                     transition-all duration-300 group"
-              data-state="ready">
-        <svg id="mic-icon" class="w-8 h-8 text-[#E87461] group-hover:text-white transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z"/>
-        </svg>
-      </button>
       
-      <p id="mic-label" class="mt-4 text-[#6B6459]">Tap to respond</p>
+      <!-- Response method toggle -->
+      <div id="method-selector" class="flex items-center justify-center gap-4 mb-6 p-2 bg-[#F5EDE3] rounded-xl">
+        <button type="button" id="voice-toggle" onclick="selectResponseMethod('voice')"
+                class="flex items-center gap-2 px-4 py-2 rounded-lg font-medium transition-all duration-200
+                       bg-[#E8A848] text-[#1E2A4A] shadow-sm">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z"/>
+          </svg>
+          Voice
+        </button>
+        <button type="button" id="text-toggle" onclick="selectResponseMethod('text')"
+                class="flex items-center gap-2 px-4 py-2 rounded-lg font-medium transition-all duration-200
+                       text-[#6B6459] hover:bg-white/50">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
+          </svg>
+          Type
+        </button>
+      </div>
 
-      <!-- Take a break link -->
-      <button type="button" onclick="takeBreak()" class="mt-6 text-sm text-[#8B8178] hover:text-[#6B6459] underline">
+      <!-- Voice controls -->
+      <div id="voice-controls" class="space-y-4">
+        <button type="button" id="mic-button" onclick="toggleRecording()"
+                class="w-16 h-16 mx-auto rounded-full bg-[#FDF8F3] border-3 border-[#E87461] 
+                       flex items-center justify-center
+                       hover:bg-[#E87461] hover:border-[#E87461] hover:text-white
+                       focus:outline-none focus:ring-4 focus:ring-[#E87461]/30
+                       transition-all duration-300 group"
+                data-state="ready">
+          <svg id="mic-icon" class="w-6 h-6 text-[#E87461] group-hover:text-white transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z"/>
+          </svg>
+        </button>
+        <p id="mic-label" class="text-[#6B6459] text-sm">Tap to start recording</p>
+      </div>
+
+      <!-- Text controls -->  
+      <div id="text-controls" class="space-y-4 hidden">
+        <button type="button" id="submit-text" onclick="submitTextResponse()" disabled
+                class="px-8 py-3 bg-[#E8A848] hover:bg-[#D4953D] disabled:bg-[#D4C5B0] disabled:text-[#8B8178]
+                       text-[#1E2A4A] font-semibold rounded-xl transition-colors">
+          Submit Response
+        </button>
+        <p class="text-[#6B6459] text-sm">Write your thoughts above and click submit</p>
+      </div>
+
+      <!-- Common controls -->
+      <button type="button" onclick="takeBreak()" class="mt-4 text-xs text-[#8B8178] hover:text-[#6B6459] underline">
         Take a break
       </button>
     </div>
   </div>
 
-  <!-- End of session modal (hidden by default) -->
+  <!-- End of session modal -->
   <div id="end-session-modal" class="fixed inset-0 z-50 flex items-center justify-center px-4 hidden">
     <div class="absolute inset-0 bg-[#1E2A4A]/50 backdrop-blur-sm" onclick="closeEndModal()"></div>
     <div class="relative bg-[#FDF8F3] rounded-2xl shadow-2xl max-w-md w-full p-8 text-center">
@@ -132,24 +183,31 @@
     pointer-events: none;
   }
 
-  /* Waveform animation */
-  @keyframes waveform {
-    0%, 100% { height: 20%; }
-    50% { height: 100%; }
+  /* Organic waveform animation */
+  @keyframes waveform-pulse {
+    0%, 100% { height: 8px; opacity: 0.6; }
+    25% { height: 24px; opacity: 1; }
+    50% { height: 16px; opacity: 0.8; }
+    75% { height: 32px; opacity: 1; }
   }
 
   .recording .waveform-bar {
-    animation: waveform 0.8s ease-in-out infinite;
+    animation: waveform-pulse 1.2s ease-in-out infinite;
   }
 
-  .recording .waveform-bar:nth-child(odd) {
-    animation-duration: 0.6s;
+  .recording .waveform-bar:nth-child(2n) {
+    animation-duration: 0.9s;
   }
 
-  /* Recording state */
+  .recording .waveform-bar:nth-child(3n) {
+    animation-duration: 1.5s;
+  }
+
+  /* Recording button states */
   .recording #mic-button {
     background-color: #E87461;
-    border-color: #E87461;
+    border-color: #D15A47;
+    transform: scale(1.05);
   }
 
   .recording #mic-button svg {
@@ -159,27 +217,38 @@
   .recording #mic-button::before {
     content: '';
     position: absolute;
-    inset: -8px;
+    inset: -6px;
     border-radius: 50%;
     border: 2px solid #E87461;
-    animation: pulse-ring 1.5s infinite;
+    animation: pulse-ring 2s infinite;
   }
 
   @keyframes pulse-ring {
-    0% { transform: scale(1); opacity: 0.5; }
-    100% { transform: scale(1.3); opacity: 0; }
+    0% { transform: scale(1); opacity: 0.4; }
+    100% { transform: scale(1.4); opacity: 0; }
   }
 
-  /* Typewriter effect */
-  @keyframes typewriter {
-    from { opacity: 0; transform: translateY(5px); }
-    to { opacity: 1; transform: translateY(0); }
-  }
-
-  .typewriter span {
+  /* Typewriter effect for streaming questions */
+  .typewriter-char {
     opacity: 0;
-    display: inline-block;
-    animation: typewriter 0.3s ease forwards;
+    animation: typewriter-reveal 0.1s ease forwards;
+  }
+
+  @keyframes typewriter-reveal {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+
+  /* Method selector active states */
+  .method-active {
+    background-color: #E8A848 !important;
+    color: #1E2A4A !important;
+    box-shadow: 0 2px 4px rgba(232, 168, 72, 0.2);
+  }
+
+  .method-inactive {
+    background-color: transparent !important;
+    color: #6B6459 !important;
   }
 
   /* Reduced motion */
@@ -194,7 +263,7 @@
       opacity: 0.3;
     }
 
-    .typewriter span {
+    .typewriter-char {
       animation: none;
       opacity: 1;
     }
@@ -206,6 +275,8 @@
   let sessionStartTime = null;
   let timerInterval = null;
   let questionIndex = 0;
+  let currentResponseMethod = 'voice';
+  let isQuestionStreaming = false;
   
   const questions = [
     "What's your favorite memory of <%= j @memorial.nickname || @memorial.name %>?",
@@ -218,7 +289,81 @@
     "What would you want future generations to know about them?"
   ];
 
+  // Initialize with first question
+  document.addEventListener('DOMContentLoaded', function() {
+    setTimeout(() => streamQuestion(questions[0]), 1000);
+    
+    // Setup text area character counter
+    const textArea = document.getElementById('text-response');
+    const charCount = document.getElementById('char-count');
+    const submitBtn = document.getElementById('submit-text');
+    
+    textArea.addEventListener('input', function() {
+      const count = this.value.length;
+      charCount.textContent = count;
+      submitBtn.disabled = count < 10; // Minimum 10 characters
+    });
+  });
+
+  // Stream question character by character
+  function streamQuestion(question, callback) {
+    if (isQuestionStreaming) return;
+    
+    isQuestionStreaming = true;
+    const questionEl = document.getElementById('question-text');
+    questionEl.innerHTML = '';
+    
+    let charIndex = 0;
+    const streamInterval = setInterval(() => {
+      if (charIndex < question.length) {
+        const span = document.createElement('span');
+        span.className = 'typewriter-char';
+        span.textContent = question[charIndex];
+        span.style.animationDelay = '0ms';
+        questionEl.appendChild(span);
+        charIndex++;
+      } else {
+        clearInterval(streamInterval);
+        isQuestionStreaming = false;
+        if (callback) callback();
+      }
+    }, 60); // 60ms between characters for natural typing feel
+  }
+
+  function selectResponseMethod(method) {
+    currentResponseMethod = method;
+    
+    // Update toggle buttons
+    const voiceToggle = document.getElementById('voice-toggle');
+    const textToggle = document.getElementById('text-toggle');
+    
+    if (method === 'voice') {
+      voiceToggle.className = voiceToggle.className.replace('text-[#6B6459] hover:bg-white/50', 'bg-[#E8A848] text-[#1E2A4A] shadow-sm');
+      textToggle.className = textToggle.className.replace('bg-[#E8A848] text-[#1E2A4A] shadow-sm', 'text-[#6B6459] hover:bg-white/50');
+      
+      document.getElementById('voice-section').classList.remove('hidden');
+      document.getElementById('text-section').classList.add('hidden');
+      document.getElementById('voice-controls').classList.remove('hidden');
+      document.getElementById('text-controls').classList.add('hidden');
+    } else {
+      textToggle.className = textToggle.className.replace('text-[#6B6459] hover:bg-white/50', 'bg-[#E8A848] text-[#1E2A4A] shadow-sm');
+      voiceToggle.className = voiceToggle.className.replace('bg-[#E8A848] text-[#1E2A4A] shadow-sm', 'text-[#6B6459] hover:bg-white/50');
+      
+      document.getElementById('voice-section').classList.add('hidden');
+      document.getElementById('text-section').classList.remove('hidden');
+      document.getElementById('voice-controls').classList.add('hidden');
+      document.getElementById('text-controls').classList.remove('hidden');
+      
+      // Focus on text area
+      setTimeout(() => {
+        document.getElementById('text-response').focus();
+      }, 200);
+    }
+  }
+
   function toggleRecording() {
+    if (currentResponseMethod !== 'voice') return;
+    
     const button = document.getElementById('mic-button');
     const label = document.getElementById('mic-label');
     const container = document.body;
@@ -228,7 +373,7 @@
       // Start recording
       isRecording = true;
       container.classList.add('recording');
-      label.textContent = 'Tap when finished';
+      label.textContent = 'Tap when finished speaking';
       indicator.classList.remove('opacity-0');
       indicator.classList.add('opacity-100');
       
@@ -237,18 +382,67 @@
         startTimer();
       }
       
-      // TODO: Actual recording API integration
+      // Simulate transcription (replace with actual API)
+      setTimeout(simulateTranscription, 1000);
+      
     } else {
       // Stop recording
       isRecording = false;
       container.classList.remove('recording');
-      label.textContent = 'Tap to respond';
+      label.textContent = 'Tap to start recording';
       indicator.classList.remove('opacity-100');
       indicator.classList.add('opacity-0');
       
-      // Move to next question after a pause
-      setTimeout(nextQuestion, 1500);
+      // Clear transcription and move to next question
+      setTimeout(() => {
+        document.getElementById('transcription-text').textContent = '';
+        nextQuestion();
+      }, 1000);
     }
+  }
+
+  function submitTextResponse() {
+    if (currentResponseMethod !== 'text') return;
+    
+    const textArea = document.getElementById('text-response');
+    const response = textArea.value.trim();
+    
+    if (response.length < 10) return;
+    
+    // Clear the text area
+    textArea.value = '';
+    document.getElementById('char-count').textContent = '0';
+    document.getElementById('submit-text').disabled = true;
+    
+    // TODO: Save the response via API
+    
+    // Move to next question
+    setTimeout(nextQuestion, 500);
+  }
+
+  function simulateTranscription() {
+    // Simple simulation - replace with actual speech recognition
+    const phrases = [
+      "I remember when they...",
+      "They always used to say...",
+      "The thing about them was...",
+      "I'll never forget how they..."
+    ];
+    
+    let phrase = phrases[Math.floor(Math.random() * phrases.length)];
+    let charIndex = 0;
+    
+    const transcriptionEl = document.getElementById('transcription-text');
+    transcriptionEl.textContent = '';
+    
+    const transcriptInterval = setInterval(() => {
+      if (isRecording && charIndex < phrase.length) {
+        transcriptionEl.textContent = phrase.substring(0, charIndex + 1);
+        charIndex++;
+      } else {
+        clearInterval(transcriptInterval);
+      }
+    }, 100);
   }
 
   function nextQuestion() {
@@ -258,18 +452,10 @@
       // Show end session modal
       document.getElementById('end-session-modal').classList.remove('hidden');
     } else {
-      // Animate new question with typewriter effect
-      const questionText = document.getElementById('question-text');
-      questionText.innerHTML = '';
-      
-      const text = questions[questionIndex];
-      text.split('').forEach((char, i) => {
-        const span = document.createElement('span');
-        span.textContent = char;
-        span.style.animationDelay = `${i * 0.02}s`;
-        questionText.appendChild(span);
-      });
-      questionText.classList.add('typewriter');
+      // Stream the next question
+      setTimeout(() => {
+        streamQuestion(questions[questionIndex]);
+      }, 800);
     }
   }
 
@@ -305,8 +491,9 @@
 
   function continueSession() {
     closeEndModal();
-    // Reset to show more questions
-    questionIndex = Math.max(0, questions.length - 3);
+    // Add a few bonus questions
+    questions.push("Is there anything else you'd like to share?");
+    nextQuestion();
   }
 
   function confirmExit() {
