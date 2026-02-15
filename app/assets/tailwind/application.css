@@ -1,0 +1,243 @@
+@import "tailwindcss";
+
+/* Lantern Design System */
+/* Warm, contemplative, gentle — celebrating life */
+
+@theme {
+  /* Color Palette */
+  --color-lantern: #E8A848;        /* Primary - warm amber/gold lantern glow */
+  --color-lantern-light: #F5D89A;  /* Lighter lantern */
+  --color-lantern-dark: #C78C2E;   /* Darker lantern */
+  
+  --color-night: #1E2A4A;          /* Secondary - deep navy sky */
+  --color-night-light: #2D3F66;    /* Lighter night */
+  --color-night-dark: #141C33;     /* Darker night */
+  
+  --color-coral: #E87461;          /* Accent - warmth, CTAs */
+  --color-coral-light: #F09686;    /* Lighter coral */
+  --color-coral-dark: #D15A47;     /* Darker coral */
+  
+  --color-cream: #FDF8F3;          /* Background - paper texture */
+  --color-cream-dark: #F5EDE3;     /* Slightly darker cream */
+  
+  --color-charcoal: #2D2D2D;       /* Text - readable, not harsh */
+  --color-warm-gray: #6B6459;      /* Muted text */
+  
+  --color-sage: #7DA68D;           /* Success */
+  --color-sage-light: #A3C4AE;     /* Lighter sage */
+  
+  /* Typography */
+  --font-serif: 'Lora', 'Playfair Display', Georgia, serif;
+  --font-sans: 'Nunito', 'Source Sans Pro', system-ui, sans-serif;
+  --font-literary: 'Crimson Text', 'Libre Baskerville', Georgia, serif;
+  
+  /* Shadows - soft, warm */
+  --shadow-soft: 0 2px 8px rgba(45, 45, 45, 0.08);
+  --shadow-card: 0 4px 12px rgba(45, 45, 45, 0.1);
+  --shadow-elevated: 0 8px 24px rgba(45, 45, 45, 0.12);
+  
+  /* Border radius - rounded, gentle */
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 16px;
+  --radius-xl: 24px;
+}
+
+/* Base styles */
+body {
+  font-family: var(--font-sans);
+  background-color: var(--color-cream);
+  color: var(--color-charcoal);
+  line-height: 1.6;
+}
+
+/* Headings - serif with personality */
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--font-serif);
+  font-weight: 500;
+  line-height: 1.3;
+  color: var(--color-night);
+}
+
+/* Literary text - for biography output */
+.prose-literary {
+  font-family: var(--font-literary);
+  font-size: 1.125rem;
+  line-height: 1.8;
+  color: var(--color-charcoal);
+}
+
+/* Watercolor backgrounds */
+.bg-watercolor-amber {
+  background: linear-gradient(
+    135deg,
+    rgba(232, 168, 72, 0.08) 0%,
+    rgba(232, 168, 72, 0.04) 50%,
+    rgba(245, 216, 154, 0.06) 100%
+  );
+}
+
+.bg-watercolor-night {
+  background: linear-gradient(
+    180deg,
+    rgba(30, 42, 74, 0.05) 0%,
+    rgba(30, 42, 74, 0.02) 100%
+  );
+}
+
+.bg-watercolor-coral {
+  background: linear-gradient(
+    135deg,
+    rgba(232, 116, 97, 0.06) 0%,
+    rgba(232, 116, 97, 0.02) 100%
+  );
+}
+
+/* Paper texture overlay */
+.paper-texture {
+  position: relative;
+}
+
+.paper-texture::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%' height='100%' filter='url(%23noise)'/%3E%3C/svg%3E");
+  opacity: 0.03;
+  pointer-events: none;
+}
+
+/* Buttons */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.75rem 1.5rem;
+  font-family: var(--font-sans);
+  font-weight: 600;
+  font-size: 0.9375rem;
+  border-radius: var(--radius-md);
+  transition: all 0.2s ease;
+  cursor: pointer;
+  text-decoration: none;
+}
+
+.btn-primary {
+  background-color: var(--color-coral);
+  color: white;
+  box-shadow: var(--shadow-soft);
+}
+
+.btn-primary:hover {
+  background-color: var(--color-coral-dark);
+  box-shadow: var(--shadow-card);
+  transform: translateY(-1px);
+}
+
+.btn-secondary {
+  background-color: var(--color-cream);
+  color: var(--color-night);
+  border: 2px solid var(--color-night);
+}
+
+.btn-secondary:hover {
+  background-color: var(--color-night);
+  color: var(--color-cream);
+}
+
+.btn-ghost {
+  background-color: transparent;
+  color: var(--color-night);
+}
+
+.btn-ghost:hover {
+  background-color: rgba(30, 42, 74, 0.05);
+}
+
+/* Cards */
+.card {
+  background-color: var(--color-cream);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
+  padding: 1.5rem 2rem;
+}
+
+.card-elevated {
+  box-shadow: var(--shadow-elevated);
+}
+
+/* Form inputs */
+.input {
+  width: 100%;
+  padding: 0.875rem 1rem;
+  font-family: var(--font-sans);
+  font-size: 1rem;
+  background-color: white;
+  border: 2px solid var(--color-cream-dark);
+  border-radius: var(--radius-md);
+  transition: all 0.2s ease;
+}
+
+.input:focus {
+  outline: none;
+  border-color: var(--color-coral);
+  box-shadow: 0 0 0 3px rgba(232, 116, 97, 0.15);
+}
+
+.input::placeholder {
+  color: var(--color-warm-gray);
+}
+
+/* Text streaming animation (typewriter effect) */
+@keyframes typewriter {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.text-stream span {
+  opacity: 0;
+  animation: typewriter 0.1s ease forwards;
+}
+
+/* Lantern glow pulse (for loading states) */
+@keyframes lantern-glow {
+  0%, 100% {
+    opacity: 0.6;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.02);
+  }
+}
+
+.lantern-pulse {
+  animation: lantern-glow 2s ease-in-out infinite;
+}
+
+/* Respect reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  .text-stream span {
+    animation: none;
+    opacity: 1;
+  }
+  
+  .lantern-pulse {
+    animation: none;
+  }
+  
+  * {
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Focus states - clearly visible */
+*:focus-visible {
+  outline: 3px solid var(--color-coral);
+  outline-offset: 2px;
+}
+
+/* Accessibility - ensure contrast */
+.text-muted {
+  color: var(--color-warm-gray);
+}

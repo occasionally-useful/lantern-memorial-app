@@ -1,0 +1,190 @@
+<% content_for :title, "Settings — #{@memorial.name}" %>
+
+<%#
+  Screen 10: Settings / Account
+  Standard settings page with sections
+%>
+
+<div class="min-h-screen flex bg-[#FDF8F3]">
+  <%= render 'shared/dashboard_sidebar', memorial: @memorial %>
+
+  <main class="flex-1 p-6 lg:p-10 overflow-y-auto lg:pt-10 pt-20">
+    <header class="mb-8">
+      <h1 class="text-3xl font-serif text-[#1E2A4A] mb-2">Settings</h1>
+      <p class="text-[#6B6459]">Manage your lantern and notification preferences.</p>
+    </header>
+
+    <div class="max-w-2xl space-y-8">
+      <!-- Lantern Settings -->
+      <section class="card">
+        <h2 class="text-xl font-serif text-[#1E2A4A] mb-6">Lantern Settings</h2>
+        
+        <%= form_with model: @memorial, url: update_settings_memorial_path(@memorial), method: :patch, class: "space-y-6" do |f| %>
+          <!-- Photo -->
+          <div class="flex items-center gap-6">
+            <% if @memorial.photo_url.present? %>
+              <img src="<%= @memorial.photo_url %>" alt="" class="w-20 h-20 rounded-full object-cover">
+            <% else %>
+              <div class="w-20 h-20 rounded-full bg-[#E8A848]/20 flex items-center justify-center">
+                <span class="text-3xl">🏮</span>
+              </div>
+            <% end %>
+            <div>
+              <button type="button" class="text-sm font-medium text-[#E8A848] hover:text-[#D4953D]">
+                Change photo
+              </button>
+              <p class="text-xs text-[#8B8178] mt-1">JPG or PNG, max 5MB</p>
+            </div>
+          </div>
+
+          <!-- Name -->
+          <div class="space-y-2">
+            <%= f.label :name, "Full name", class: "block text-sm font-medium text-[#1E2A4A]" %>
+            <%= f.text_field :name, class: "input" %>
+          </div>
+
+          <!-- Nickname -->
+          <div class="space-y-2">
+            <%= f.label :nickname, "Nickname", class: "block text-sm font-medium text-[#1E2A4A]" %>
+            <%= f.text_field :nickname, class: "input", placeholder: "e.g., Nana, Pops" %>
+          </div>
+
+          <!-- About text -->
+          <div class="space-y-2">
+            <%= f.label :about_text, "About them", class: "block text-sm font-medium text-[#1E2A4A]" %>
+            <%= f.text_area :about_text, rows: 4, class: "input resize-none" %>
+          </div>
+
+          <!-- Edit seed questions link -->
+          <div class="pt-4 border-t border-[#E8DFD0]">
+            <%= link_to wizard_lantern_path(@memorial), class: "text-sm text-[#E8A848] hover:text-[#D4953D] font-medium" do %>
+              Edit seed questions →
+            <% end %>
+          </div>
+
+          <div class="pt-4">
+            <%= f.submit "Save changes", class: "btn btn-primary" %>
+          </div>
+        <% end %>
+      </section>
+
+      <!-- Notification Preferences -->
+      <section class="card">
+        <h2 class="text-xl font-serif text-[#1E2A4A] mb-6">Notification Preferences</h2>
+        
+        <%= form_with model: @memorial, url: update_settings_memorial_path(@memorial), method: :patch, class: "space-y-4" do |f| %>
+          <label class="flex items-center justify-between p-4 bg-[#F5EDE3] rounded-xl cursor-pointer group">
+            <div>
+              <p class="font-medium text-[#1E2A4A]">When someone records a memory</p>
+              <p class="text-sm text-[#6B6459]">Get notified when a contributor shares a new memory</p>
+            </div>
+            <%= f.check_box :notify_on_memory, 
+                class: "w-5 h-5 rounded border-[#D4C5B0] text-[#E8A848] focus:ring-[#E8A848]" %>
+          </label>
+
+          <label class="flex items-center justify-between p-4 bg-[#F5EDE3] rounded-xl cursor-pointer group">
+            <div>
+              <p class="font-medium text-[#1E2A4A]">When all 9 slots are filled</p>
+              <p class="text-sm text-[#6B6459]">Get notified when you've gathered all contributions</p>
+            </div>
+            <%= f.check_box :notify_on_complete, 
+                class: "w-5 h-5 rounded border-[#D4C5B0] text-[#E8A848] focus:ring-[#E8A848]" %>
+          </label>
+
+          <label class="flex items-center justify-between p-4 bg-[#F5EDE3] rounded-xl cursor-pointer group">
+            <div>
+              <p class="font-medium text-[#1E2A4A]">When biography is ready</p>
+              <p class="text-sm text-[#6B6459]">Get notified when a new biography version is generated</p>
+            </div>
+            <%= f.check_box :notify_on_biography, 
+                class: "w-5 h-5 rounded border-[#D4C5B0] text-[#E8A848] focus:ring-[#E8A848]" %>
+          </label>
+
+          <div class="pt-4">
+            <%= f.submit "Save preferences", class: "btn btn-secondary" %>
+          </div>
+        <% end %>
+      </section>
+
+      <!-- Privacy & Data -->
+      <section class="card">
+        <h2 class="text-xl font-serif text-[#1E2A4A] mb-6">Privacy & Data</h2>
+        
+        <div class="space-y-4">
+          <%= link_to export_data_memorial_path(@memorial), class: "flex items-center justify-between p-4 bg-[#F5EDE3] rounded-xl hover:bg-[#E8DFD0] transition-colors" do %>
+            <div>
+              <p class="font-medium text-[#1E2A4A]">Export all data</p>
+              <p class="text-sm text-[#6B6459]">Download transcripts, metadata, and biography as ZIP</p>
+            </div>
+            <svg class="w-5 h-5 text-[#6B6459]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
+            </svg>
+          <% end %>
+        </div>
+
+        <!-- Danger zone -->
+        <div class="mt-8 pt-6 border-t border-[#E8DFD0]">
+          <h3 class="text-lg font-medium text-[#E87461] mb-4">Danger Zone</h3>
+          
+          <div class="p-4 border-2 border-[#E87461]/30 rounded-xl bg-[#FEF2F2]">
+            <div class="flex items-start justify-between gap-4">
+              <div>
+                <p class="font-medium text-[#991B1B]">Delete this lantern</p>
+                <p class="text-sm text-[#B91C1C]">
+                  Permanently delete this lantern and all associated data. This cannot be undone.
+                </p>
+              </div>
+              <button type="button" onclick="confirmDelete()" 
+                      class="px-4 py-2 text-sm font-medium text-[#E87461] border border-[#E87461] rounded-lg hover:bg-[#E87461] hover:text-white transition-colors">
+                Delete
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+</div>
+
+<!-- Delete confirmation modal -->
+<div id="delete-modal" class="fixed inset-0 z-50 flex items-center justify-center px-4 hidden">
+  <div class="absolute inset-0 bg-[#1E2A4A]/50 backdrop-blur-sm" onclick="closeDeleteModal()"></div>
+  <div class="relative bg-[#FDF8F3] rounded-2xl shadow-2xl max-w-md w-full p-8">
+    <h2 class="font-serif text-2xl text-[#1E2A4A] mb-4">Delete this lantern?</h2>
+    <p class="text-[#6B6459] mb-6">
+      This will permanently delete <strong><%= @memorial.name %></strong>'s lantern, 
+      including all transcripts, contributor data, and the biography. This action cannot be undone.
+    </p>
+    
+    <%= form_with url: memorial_path(@memorial), method: :delete, class: "space-y-4" do %>
+      <div class="space-y-2">
+        <label class="block text-sm font-medium text-[#1E2A4A]">
+          Type "<%= @memorial.name %>" to confirm
+        </label>
+        <input type="text" name="confirm_name" required 
+               pattern="<%= Regexp.escape(@memorial.name) %>"
+               class="input" placeholder="<%= @memorial.name %>">
+      </div>
+      
+      <div class="flex justify-end gap-3 pt-4">
+        <button type="button" onclick="closeDeleteModal()" class="px-4 py-2 text-[#6B6459]">
+          Cancel
+        </button>
+        <button type="submit" 
+                class="px-6 py-2 bg-[#E87461] hover:bg-[#D15A47] text-white font-semibold rounded-lg">
+          Delete permanently
+        </button>
+      </div>
+    <% end %>
+  </div>
+</div>
+
+<script>
+  function confirmDelete() {
+    document.getElementById('delete-modal').classList.remove('hidden');
+  }
+  
+  function closeDeleteModal() {
+    document.getElementById('delete-modal').classList.add('hidden');
+  }
+</script>

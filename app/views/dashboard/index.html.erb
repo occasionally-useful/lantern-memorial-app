@@ -1,0 +1,207 @@
+<% content_for :title, "Dashboard" %>
+
+<%# 
+  Screen 4: Creator Dashboard
+  Layout: Left sidebar + main content area
+  Purpose: Central hub for managing a memorial
+%>
+
+<div class="min-h-screen flex bg-[#FDF8F3]">
+  <!-- Sidebar -->
+  <%= render 'shared/dashboard_sidebar', memorial: @memorial %>
+
+  <!-- Main Content -->
+  <main class="flex-1 p-6 lg:p-10 overflow-y-auto">
+    <!-- Header Row -->
+    <header class="mb-8">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div>
+          <h1 class="text-3xl lg:text-4xl font-serif text-[#1E2A4A]"><%= @memorial.name %></h1>
+          <div class="flex items-center gap-3 mt-2">
+            <%= render 'shared/status_badge', status: memorial_status(@memorial) %>
+            <% if @memorial.years_lived %>
+              <span class="text-[#6B6459] text-sm"><%= @memorial.years_lived %></span>
+            <% end %>
+          </div>
+        </div>
+        
+        <div class="flex items-center gap-3">
+          <% if @memorial.memories.count >= 3 %>
+            <%= link_to generate_biography_memorial_path(@memorial), method: :post, 
+                class: "btn btn-primary", data: { turbo_method: :post } do %>
+              <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/>
+              </svg>
+              Generate Biography
+            <% end %>
+          <% end %>
+        </div>
+      </div>
+    </header>
+
+    <!-- Stats Cards -->
+    <section class="grid grid-cols-1 sm:grid-cols-3 gap-6 mb-10">
+      <!-- Contributors -->
+      <div class="card bg-watercolor-amber">
+        <div class="flex items-center gap-4">
+          <div class="w-12 h-12 rounded-full bg-[#E8A848]/20 flex items-center justify-center">
+            <svg class="w-6 h-6 text-[#E8A848]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/>
+            </svg>
+          </div>
+          <div>
+            <p class="text-3xl font-semibold text-[#1E2A4A]">
+              <%= @stats[:contributors_count] %> <span class="text-lg text-[#6B6459]">of <%= @stats[:contributors_target] %></span>
+            </p>
+            <p class="text-[#6B6459] text-sm">Contributors</p>
+          </div>
+        </div>
+        <div class="mt-4">
+          <div class="h-2 bg-[#E8A848]/20 rounded-full overflow-hidden">
+            <div class="h-full bg-[#E8A848] rounded-full transition-all duration-500" 
+                 style="width: <%= [(@stats[:contributors_count].to_f / @stats[:contributors_target] * 100), 100].min %>%"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sessions Recorded -->
+      <div class="card bg-watercolor-coral">
+        <div class="flex items-center gap-4">
+          <div class="w-12 h-12 rounded-full bg-[#E87461]/20 flex items-center justify-center">
+            <svg class="w-6 h-6 text-[#E87461]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z"/>
+            </svg>
+          </div>
+          <div>
+            <p class="text-3xl font-semibold text-[#1E2A4A]"><%= @stats[:sessions_count] %></p>
+            <p class="text-[#6B6459] text-sm">Sessions recorded</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Minutes of Memories -->
+      <div class="card bg-watercolor-night">
+        <div class="flex items-center gap-4">
+          <div class="w-12 h-12 rounded-full bg-[#1E2A4A]/10 flex items-center justify-center">
+            <svg class="w-6 h-6 text-[#1E2A4A]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+            </svg>
+          </div>
+          <div>
+            <p class="text-3xl font-semibold text-[#1E2A4A]">~<%= @stats[:total_minutes] %></p>
+            <p class="text-[#6B6459] text-sm">Minutes of memories</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Two-column layout for activity and quick actions -->
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+      <!-- Recent Activity -->
+      <section class="lg:col-span-2">
+        <h2 class="text-xl font-serif text-[#1E2A4A] mb-4">Recent Activity</h2>
+        
+        <% if @recent_activity.any? %>
+          <div class="card">
+            <div class="space-y-4">
+              <% @recent_activity.each_with_index do |activity, index| %>
+                <div class="flex items-start gap-4 <%= 'border-t border-[#E8DFD0] pt-4' unless index == 0 %>">
+                  <!-- Avatar -->
+                  <div class="w-10 h-10 rounded-full flex items-center justify-center flex-shrink-0
+                              <%= activity[:type] == 'biography' ? 'bg-[#7DA68D]/20' : 'bg-[#E8A848]/20' %>">
+                    <% if activity[:type] == 'biography' %>
+                      <span class="text-lg">📖</span>
+                    <% else %>
+                      <span class="text-lg">🎙️</span>
+                    <% end %>
+                  </div>
+                  
+                  <!-- Content -->
+                  <div class="flex-1 min-w-0">
+                    <p class="text-[#2D2D2D]">
+                      <span class="font-medium"><%= activity[:user] %></span>
+                      <% if activity[:relationship] %>
+                        <span class="text-[#6B6459] text-sm">(<%= activity[:relationship].humanize %>)</span>
+                      <% end %>
+                      <span class="text-[#6B6459]"><%= activity[:action] %></span>
+                    </p>
+                    <p class="text-sm text-[#8B8178] mt-0.5">
+                      <%= time_ago_in_words(activity[:timestamp]) %> ago
+                    </p>
+                  </div>
+                </div>
+              <% end %>
+            </div>
+          </div>
+        <% else %>
+          <div class="card text-center py-12">
+            <div class="w-16 h-16 mx-auto mb-4 rounded-full bg-[#E8A848]/10 flex items-center justify-center">
+              <span class="text-3xl">🏮</span>
+            </div>
+            <p class="text-[#6B6459]">No activity yet. Invite someone to share a memory!</p>
+          </div>
+        <% end %>
+      </section>
+
+      <!-- Quick Actions -->
+      <section>
+        <h2 class="text-xl font-serif text-[#1E2A4A] mb-4">Quick Actions</h2>
+        
+        <div class="card space-y-4">
+          <!-- Invite link -->
+          <div class="p-4 bg-[#F5EDE3] rounded-xl">
+            <p class="text-sm font-medium text-[#1E2A4A] mb-2">Invite someone to contribute</p>
+            <div class="flex gap-2">
+              <input type="text" 
+                     value="<%= contribute_url(@memorial.invite_token) %>" 
+                     readonly
+                     class="flex-1 px-3 py-2 text-sm bg-white border border-[#D4C5B0] rounded-lg text-[#6B6459] truncate"
+                     id="invite-link">
+              <button onclick="copyInviteLink()" 
+                      class="px-4 py-2 bg-[#E8A848] text-white rounded-lg text-sm font-medium hover:bg-[#D4953D] transition-colors">
+                Copy
+              </button>
+            </div>
+          </div>
+
+          <%= link_to contribute_record_path(@memorial.invite_token), class: "block w-full text-left p-4 rounded-xl border-2 border-dashed border-[#D4C5B0] hover:border-[#E8A848] hover:bg-[#E8A848]/5 transition-colors group" do %>
+            <div class="flex items-center gap-3">
+              <div class="w-10 h-10 rounded-full bg-[#E87461]/10 flex items-center justify-center group-hover:bg-[#E87461]/20 transition-colors">
+                <svg class="w-5 h-5 text-[#E87461]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z"/>
+                </svg>
+              </div>
+              <span class="font-medium text-[#1E2A4A]">Record your own memory</span>
+            </div>
+          <% end %>
+
+          <% if @memorial.latest_biography %>
+            <%= link_to preview_memorial_biography_path(@memorial, @memorial.latest_biography), class: "block w-full text-left p-4 rounded-xl border-2 border-dashed border-[#D4C5B0] hover:border-[#7DA68D] hover:bg-[#7DA68D]/5 transition-colors group" do %>
+              <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-full bg-[#7DA68D]/10 flex items-center justify-center group-hover:bg-[#7DA68D]/20 transition-colors">
+                  <svg class="w-5 h-5 text-[#7DA68D]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/>
+                  </svg>
+                </div>
+                <span class="font-medium text-[#1E2A4A]">Preview biography draft</span>
+              </div>
+            <% end %>
+          <% end %>
+        </div>
+      </section>
+    </div>
+  </main>
+</div>
+
+<script>
+function copyInviteLink() {
+  const input = document.getElementById('invite-link');
+  navigator.clipboard.writeText(input.value).then(() => {
+    // Show brief feedback
+    const btn = event.target;
+    const originalText = btn.textContent;
+    btn.textContent = 'Copied!';
+    setTimeout(() => btn.textContent = originalText, 2000);
+  });
+}
+</script>

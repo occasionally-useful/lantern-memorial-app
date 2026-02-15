@@ -1,0 +1,352 @@
+<% content_for :title, "Set Up #{@memorial.name}'s Lantern" %>
+
+<%#
+  Screen 3: Lantern Creation Wizard - Full 4-Step Process
+  Steps: 1. About them, 2. Key details, 3. Seed questions, 4. Activate
+%>
+
+<div class="min-h-screen bg-[#FDF8F3]">
+  <!-- Header with progress -->
+  <header class="bg-white border-b border-[#E8DFD0] py-4 px-4 sticky top-0 z-20">
+    <div class="max-w-3xl mx-auto">
+      <!-- Progress indicator -->
+      <div class="flex items-center justify-between mb-4">
+        <% 4.times do |i| %>
+          <% step_num = i + 1 %>
+          <div class="flex flex-col items-center">
+            <div class="w-10 h-10 rounded-full flex items-center justify-center transition-all duration-300
+                        <%= if step_num < @step
+                              'bg-[#E8A848] text-white'
+                            elsif step_num == @step
+                              'bg-[#E8A848]/20 border-2 border-[#E8A848] text-[#E8A848]'
+                            else
+                              'bg-[#E8DFD0] text-[#8B8178]'
+                            end %>">
+              <% if step_num < @step %>
+                <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+                  <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/>
+                </svg>
+              <% else %>
+                <span class="text-sm font-medium"><%= step_num %></span>
+              <% end %>
+            </div>
+            <span class="text-xs mt-1.5 text-[#6B6459] hidden sm:block">
+              <%= ['About them', 'Key details', 'First questions', 'Activate'][i] %>
+            </span>
+          </div>
+          <% if i < 3 %>
+            <div class="flex-1 h-0.5 mx-2 <%= step_num < @step ? 'bg-[#E8A848]' : 'bg-[#E8DFD0]' %>"></div>
+          <% end %>
+        <% end %>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main content -->
+  <main class="max-w-2xl mx-auto px-4 py-10">
+    <%= form_with model: @memorial, url: update_wizard_lantern_path(@memorial), method: :patch, class: "space-y-8" do |f| %>
+      <%= hidden_field_tag :step, @step %>
+      
+      <% case @step %>
+      <% when 1 %>
+        <!-- Step 1: About Them -->
+        <div class="text-center mb-8">
+          <h1 class="text-3xl font-serif text-[#1E2A4A] mb-2">Tell us about <%= @memorial.name %></h1>
+          <p class="text-[#6B6459]">Help us understand who they were and what made them special.</p>
+        </div>
+
+        <div class="card space-y-6">
+          <!-- Photo upload -->
+          <div class="flex flex-col items-center">
+            <div class="w-32 h-32 rounded-full border-2 border-dashed border-[#D4C5B0] bg-[#F5EDE3] 
+                        flex items-center justify-center cursor-pointer hover:border-[#E8A848] transition-colors"
+                 onclick="document.getElementById('photo-upload').click()">
+              <% if @memorial.photo_url.present? %>
+                <img src="<%= @memorial.photo_url %>" alt="" class="w-full h-full rounded-full object-cover">
+              <% else %>
+                <div class="text-center">
+                  <svg class="w-8 h-8 mx-auto text-[#8B8178]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                  </svg>
+                  <span class="text-xs text-[#8B8178] mt-1 block">Add photo</span>
+                </div>
+              <% end %>
+            </div>
+            <input type="file" id="photo-upload" class="hidden" accept="image/*">
+            <p class="text-xs text-[#8B8178] mt-2">Optional — adds a personal touch</p>
+          </div>
+
+          <!-- Full name (pre-filled) -->
+          <div class="space-y-2">
+            <%= f.label :name, "Full name", class: "block text-sm font-medium text-[#1E2A4A]" %>
+            <%= f.text_field :name, 
+                class: "input",
+                required: true %>
+          </div>
+
+          <!-- Nickname -->
+          <div class="space-y-2">
+            <%= f.label :nickname, "What did you call them?", class: "block text-sm font-medium text-[#1E2A4A]" %>
+            <%= f.text_field :nickname, 
+                placeholder: "e.g., Nana, Pops, Uncle Jim",
+                class: "input" %>
+            <p class="text-xs text-[#8B8178]">Nicknames help make the biography feel personal</p>
+          </div>
+
+          <!-- About text -->
+          <div class="space-y-2">
+            <%= f.label :about_text, "Tell us a little about them", class: "block text-sm font-medium text-[#1E2A4A]" %>
+            <%= f.text_area :about_text, 
+                rows: 4,
+                placeholder: "A few sentences about who they were, what they loved, or what made them special...",
+                class: "input resize-none" %>
+            <p class="text-xs text-[#8B8178]">This helps guide the AI interviewer</p>
+          </div>
+        </div>
+
+      <% when 2 %>
+        <!-- Step 2: Key Details -->
+        <div class="text-center mb-8">
+          <h1 class="text-3xl font-serif text-[#1E2A4A] mb-2">Key details about their life</h1>
+          <p class="text-[#6B6459]">These help us ask better questions and piece together their story.</p>
+        </div>
+
+        <div class="card space-y-8">
+          <!-- Birth info -->
+          <div class="space-y-4">
+            <h3 class="font-medium text-[#1E2A4A]">Where did their story begin?</h3>
+            
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div class="space-y-2">
+                <%= f.label :birthplace, "Birthplace", class: "block text-sm font-medium text-[#1E2A4A]" %>
+                <%= f.text_field :birthplace, 
+                    placeholder: "City, Country",
+                    class: "input" %>
+              </div>
+              
+              <div class="space-y-2">
+                <%= f.label :birth_date, "Birth date", class: "block text-sm font-medium text-[#1E2A4A]" %>
+                <%= f.date_field :birth_date, 
+                    class: "input" %>
+                <label class="flex items-center gap-2 mt-1">
+                  <%= f.check_box :birth_date_approximate, class: "w-4 h-4 rounded border-[#D4C5B0] text-[#E8A848] focus:ring-[#E8A848]" %>
+                  <span class="text-xs text-[#6B6459]">Approximate date</span>
+                </label>
+              </div>
+            </div>
+
+            <div class="space-y-2">
+              <%= f.label :death_date, "Date of passing", class: "block text-sm font-medium text-[#1E2A4A]" %>
+              <%= f.date_field :death_date, 
+                  class: "input sm:w-1/2" %>
+              <p class="text-xs text-[#8B8178]">Optional</p>
+            </div>
+          </div>
+
+          <!-- Key places (simplified for now) -->
+          <div class="space-y-4">
+            <h3 class="font-medium text-[#1E2A4A]">Key places in their life</h3>
+            <p class="text-sm text-[#6B6459]">Where did they live, work, or spend significant time?</p>
+            
+            <div id="places-container" class="space-y-3">
+              <div class="flex gap-3">
+                <input type="text" name="memorial[places][][city]" placeholder="City or place" class="input flex-1">
+                <input type="text" name="memorial[places][][years]" placeholder="Years" class="input w-24">
+              </div>
+            </div>
+            <button type="button" onclick="addPlaceField()" class="text-sm text-[#E8A848] hover:text-[#D4953D] font-medium">
+              + Add another place
+            </button>
+          </div>
+
+          <!-- Key people (simplified) -->
+          <div class="space-y-4">
+            <h3 class="font-medium text-[#1E2A4A]">Family & close ones</h3>
+            <p class="text-sm text-[#6B6459]">Who were the important people in their life?</p>
+            
+            <div id="people-container" class="space-y-3">
+              <div class="flex gap-3">
+                <input type="text" name="memorial[key_people][][name]" placeholder="Name" class="input flex-1">
+                <select name="memorial[key_people][][relationship]" class="input w-36">
+                  <option value="">Relationship</option>
+                  <option>Spouse</option>
+                  <option>Child</option>
+                  <option>Parent</option>
+                  <option>Sibling</option>
+                  <option>Grandchild</option>
+                  <option>Friend</option>
+                </select>
+              </div>
+            </div>
+            <button type="button" onclick="addPersonField()" class="text-sm text-[#E8A848] hover:text-[#D4953D] font-medium">
+              + Add another person
+            </button>
+          </div>
+        </div>
+
+      <% when 3 %>
+        <!-- Step 3: Seed Questions -->
+        <div class="text-center mb-8">
+          <h1 class="text-3xl font-serif text-[#1E2A4A] mb-2">What should we explore?</h1>
+          <p class="text-[#6B6459]">These seed questions help start meaningful conversations.</p>
+        </div>
+
+        <div class="card space-y-6">
+          <div class="space-y-4">
+            <div class="space-y-2">
+              <label class="block text-sm font-medium text-[#1E2A4A]">
+                What's a story about them everyone should know?
+              </label>
+              <textarea name="memorial[seed_questions][]" rows="3" 
+                        class="input resize-none"
+                        placeholder="A defining moment, favorite story, or cherished memory..."></textarea>
+            </div>
+
+            <div class="space-y-2">
+              <label class="block text-sm font-medium text-[#1E2A4A]">
+                What made them unique?
+              </label>
+              <textarea name="memorial[seed_questions][]" rows="3" 
+                        class="input resize-none"
+                        placeholder="Their personality, quirks, things they were known for..."></textarea>
+            </div>
+
+            <div class="space-y-2">
+              <label class="block text-sm font-medium text-[#1E2A4A]">
+                What would you want future generations to know?
+              </label>
+              <textarea name="memorial[seed_questions][]" rows="3" 
+                        class="input resize-none"
+                        placeholder="Values they held, lessons they taught, their legacy..."></textarea>
+            </div>
+          </div>
+
+          <p class="text-sm text-[#6B6459] text-center">
+            Don't worry — contributors will share their own stories too. 
+            These just help guide the conversation.
+          </p>
+        </div>
+
+      <% when 4 %>
+        <!-- Step 4: Activate -->
+        <div class="text-center mb-8">
+          <h1 class="text-3xl font-serif text-[#1E2A4A] mb-2">Light your lantern</h1>
+          <p class="text-[#6B6459]">Review the details and activate <%= @memorial.name %>'s memorial.</p>
+        </div>
+
+        <div class="card">
+          <!-- Summary -->
+          <div class="flex items-center gap-6 pb-6 border-b border-[#E8DFD0]">
+            <% if @memorial.photo_url.present? %>
+              <img src="<%= @memorial.photo_url %>" alt="" class="w-20 h-20 rounded-full object-cover">
+            <% else %>
+              <div class="w-20 h-20 rounded-full bg-[#E8A848]/20 flex items-center justify-center">
+                <span class="text-3xl">🏮</span>
+              </div>
+            <% end %>
+            
+            <div>
+              <h2 class="text-2xl font-serif text-[#1E2A4A]"><%= @memorial.name %></h2>
+              <% if @memorial.nickname.present? %>
+                <p class="text-[#6B6459]">"<%= @memorial.nickname %>"</p>
+              <% end %>
+              <% if @memorial.birth_date && @memorial.death_date %>
+                <p class="text-sm text-[#8B8178] mt-1"><%= @memorial.years_lived %></p>
+              <% end %>
+            </div>
+          </div>
+
+          <!-- What's included -->
+          <div class="py-6 space-y-4">
+            <h3 class="font-medium text-[#1E2A4A]">Your lantern includes:</h3>
+            <ul class="space-y-3">
+              <li class="flex items-center gap-3 text-[#2D2D2D]">
+                <svg class="w-5 h-5 text-[#7DA68D]" fill="currentColor" viewBox="0 0 20 20">
+                  <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/>
+                </svg>
+                <span>Invite up to 9 people to share memories</span>
+              </li>
+              <li class="flex items-center gap-3 text-[#2D2D2D]">
+                <svg class="w-5 h-5 text-[#7DA68D]" fill="currentColor" viewBox="0 0 20 20">
+                  <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/>
+                </svg>
+                <span>AI-guided interviews that capture stories naturally</span>
+              </li>
+              <li class="flex items-center gap-3 text-[#2D2D2D]">
+                <svg class="w-5 h-5 text-[#7DA68D]" fill="currentColor" viewBox="0 0 20 20">
+                  <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/>
+                </svg>
+                <span>Automatic transcription and biography generation</span>
+              </li>
+              <li class="flex items-center gap-3 text-[#2D2D2D]">
+                <svg class="w-5 h-5 text-[#7DA68D]" fill="currentColor" viewBox="0 0 20 20">
+                  <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/>
+                </svg>
+                <span>Downloadable PDF biography to print and share</span>
+              </li>
+            </ul>
+          </div>
+
+          <!-- Pricing (currently free) -->
+          <div class="py-6 border-t border-[#E8DFD0] text-center">
+            <p class="text-2xl font-semibold text-[#1E2A4A]">Free during beta</p>
+            <p class="text-[#6B6459] text-sm mt-1">No payment required. Create your lantern today.</p>
+          </div>
+        </div>
+      <% end %>
+
+      <!-- Navigation -->
+      <div class="flex items-center justify-between pt-6">
+        <% if @step > 1 %>
+          <button type="submit" name="direction" value="back" class="btn btn-ghost">
+            ← Back
+          </button>
+        <% else %>
+          <div></div>
+        <% end %>
+
+        <% if @step < 4 %>
+          <button type="submit" class="btn btn-primary">
+            Continue →
+          </button>
+        <% else %>
+          <button type="submit" name="activate" value="true" class="btn btn-primary text-lg px-8">
+            ✨ Light this lantern
+          </button>
+        <% end %>
+      </div>
+    <% end %>
+  </main>
+</div>
+
+<script>
+function addPlaceField() {
+  const container = document.getElementById('places-container');
+  const div = document.createElement('div');
+  div.className = 'flex gap-3';
+  div.innerHTML = `
+    <input type="text" name="memorial[places][][city]" placeholder="City or place" class="input flex-1">
+    <input type="text" name="memorial[places][][years]" placeholder="Years" class="input w-24">
+  `;
+  container.appendChild(div);
+}
+
+function addPersonField() {
+  const container = document.getElementById('people-container');
+  const div = document.createElement('div');
+  div.className = 'flex gap-3';
+  div.innerHTML = `
+    <input type="text" name="memorial[key_people][][name]" placeholder="Name" class="input flex-1">
+    <select name="memorial[key_people][][relationship]" class="input w-36">
+      <option value="">Relationship</option>
+      <option>Spouse</option>
+      <option>Child</option>
+      <option>Parent</option>
+      <option>Sibling</option>
+      <option>Grandchild</option>
+      <option>Friend</option>
+    </select>
+  `;
+  container.appendChild(div);
+}
+</script>

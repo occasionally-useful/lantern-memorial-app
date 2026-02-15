@@ -1,0 +1,37 @@
+<%#
+  Status badge component
+  status: 'gathering' | 'ready' | 'complete'
+%>
+
+<% 
+  badge_classes = case status
+  when 'complete'
+    'bg-[#7DA68D]/20 text-[#5A8A6A] border-[#7DA68D]/30'
+  when 'ready'
+    'bg-[#E8A848]/20 text-[#C78C2E] border-[#E8A848]/30'
+  else
+    'bg-[#1E2A4A]/10 text-[#1E2A4A] border-[#1E2A4A]/20'
+  end
+  
+  badge_text = case status
+  when 'complete'
+    'Complete'
+  when 'ready'
+    'Ready for biography'
+  else
+    'Gathering stories'
+  end
+%>
+
+<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-sm font-medium border <%= badge_classes %>">
+  <% if status == 'complete' %>
+    <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+      <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/>
+    </svg>
+  <% elsif status == 'ready' %>
+    <span class="w-2 h-2 rounded-full bg-current animate-pulse"></span>
+  <% else %>
+    <span class="w-2 h-2 rounded-full bg-current"></span>
+  <% end %>
+  <%= badge_text %>
+</span>

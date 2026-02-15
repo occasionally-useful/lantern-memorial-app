@@ -1,0 +1,158 @@
+<% content_for :title, @memorial.name %>
+
+<div class="min-h-screen bg-[#FDF8F3]">
+  <!-- Header -->
+  <header class="bg-[#1E2A4A] text-[#FDF8F3] py-6">
+    <div class="max-w-5xl mx-auto px-6 flex justify-between items-center">
+      <div class="flex items-center gap-3">
+        <%= link_to root_path, class: "flex items-center gap-3" do %>
+          <span class="text-3xl">🏮</span>
+          <span class="font-serif text-2xl">Lantern</span>
+        <% end %>
+      </div>
+      <nav class="flex items-center gap-6">
+        <%= link_to "← Back", memorials_path, class: "text-[#F5D89A] hover:text-[#FDF8F3] transition-colors" %>
+        <%= link_to "Edit", edit_memorial_path(@memorial), class: "text-[#FDF8F3] hover:text-[#F5D89A] transition-colors" %>
+      </nav>
+    </div>
+  </header>
+
+  <main class="max-w-5xl mx-auto px-6 py-12">
+    <!-- Memorial Header -->
+    <div class="card mb-8">
+      <div class="flex flex-col md:flex-row gap-6">
+        <% if @memorial.photo_url.present? %>
+          <img src="<%= @memorial.photo_url %>" alt="<%= @memorial.name %>" 
+               class="w-32 h-32 rounded-full object-cover mx-auto md:mx-0">
+        <% else %>
+          <div class="w-32 h-32 rounded-full bg-[#E8A848]/20 flex items-center justify-center mx-auto md:mx-0">
+            <span class="text-5xl">🏮</span>
+          </div>
+        <% end %>
+        
+        <div class="flex-1 text-center md:text-left">
+          <h1 class="text-4xl font-serif text-[#1E2A4A] mb-2"><%= @memorial.name %></h1>
+          <% if @memorial.years_lived %>
+            <p class="text-xl text-[#6B6459] mb-4"><%= @memorial.years_lived %></p>
+          <% end %>
+          <% if @memorial.description.present? %>
+            <p class="text-[#6B6459]"><%= @memorial.description %></p>
+          <% end %>
+        </div>
+      </div>
+    </div>
+
+    <!-- Invite Link -->
+    <div class="card mb-8 bg-watercolor-amber">
+      <h2 class="text-xl font-serif text-[#1E2A4A] mb-3">Share with Family & Friends</h2>
+      <p class="text-[#6B6459] mb-4">Send this link to invite people to record their memories:</p>
+      <div class="flex gap-2">
+        <input type="text" value="<%= contribute_url(@memorial.invite_token) %>" 
+               class="input flex-1" readonly id="invite-link">
+        <button onclick="copyInviteLink()" class="btn btn-primary">
+          Copy Link
+        </button>
+      </div>
+    </div>
+
+    <div class="grid md:grid-cols-3 gap-6">
+      <!-- Memories Column -->
+      <div class="md:col-span-2">
+        <div class="flex justify-between items-center mb-4">
+          <h2 class="text-2xl font-serif text-[#1E2A4A]">Memories</h2>
+          <span class="text-[#6B6459]"><%= @memories.count %> recorded</span>
+        </div>
+
+        <% if @memories.empty? %>
+          <div class="card text-center py-12 bg-watercolor-coral">
+            <div class="text-4xl mb-4">🎙️</div>
+            <h3 class="text-xl font-serif text-[#1E2A4A] mb-2">No memories yet</h3>
+            <p class="text-[#6B6459]">Share the invite link above to start collecting memories.</p>
+          </div>
+        <% else %>
+          <div class="space-y-4">
+            <% @memories.each do |memory| %>
+              <div class="card">
+                <div class="flex justify-between items-start mb-3">
+                  <div>
+                    <span class="font-medium text-[#1E2A4A]">
+                      <%= memory.contributor&.name || 'Anonymous' %>
+                    </span>
+                    <span class="text-[#6B6459] text-sm ml-2">
+                      <%= memory.recorded_at&.strftime('%b %d, %Y') %>
+                    </span>
+                  </div>
+                  <span class="text-sm px-2 py-1 rounded-full <%= memory.status == 'complete' ? 'bg-[#7DA68D]/20 text-[#7DA68D]' : 'bg-[#E8A848]/20 text-[#C78C2E]' %>">
+                    <%= memory.status.capitalize %>
+                  </span>
+                </div>
+                
+                <% if memory.transcribed? %>
+                  <p class="text-[#2D2D2D] prose-literary text-sm leading-relaxed">
+                    <%= truncate(memory.transcript, length: 300) %>
+                  </p>
+                <% else %>
+                  <p class="text-[#6B6459] italic">
+                    <% if memory.status == 'transcribing' %>
+                      Transcribing audio...
+                    <% elsif memory.status == 'failed' %>
+                      Transcription failed. <a href="#" class="text-[#E87461]">Retry</a>
+                    <% else %>
+                      Waiting for transcription...
+                    <% end %>
+                  </p>
+                <% end %>
+
+                <% if memory.duration_formatted %>
+                  <p class="text-[#6B6459] text-sm mt-2">
+                    🎙️ <%= memory.duration_formatted %>
+                  </p>
+                <% end %>
+              </div>
+            <% end %>
+          </div>
+        <% end %>
+      </div>
+
+      <!-- Biography Column -->
+      <div>
+        <h2 class="text-2xl font-serif text-[#1E2A4A] mb-4">Biography</h2>
+        
+        <% if @latest_biography %>
+          <div class="card bg-watercolor-night">
+            <div class="text-[#7DA68D] text-sm mb-2">✓ Version <%= @latest_biography.version %></div>
+            <p class="text-[#2D2D2D] text-sm mb-4">
+              <%= truncate(@latest_biography.content, length: 200) %>
+            </p>
+            <%= link_to "Read Full Biography", memorial_biography_path(@memorial, @latest_biography), 
+                        class: "btn btn-secondary w-full" %>
+          </div>
+        <% else %>
+          <div class="card text-center">
+            <div class="text-4xl mb-4">✨</div>
+            <p class="text-[#6B6459] mb-4">
+              Ready to weave the memories into a biography?
+            </p>
+            <% if @memorial.memories.with_transcript.count >= 1 %>
+              <%= button_to "Generate Biography", memorial_biographies_path(@memorial), 
+                            method: :post, class: "btn btn-primary w-full" %>
+            <% else %>
+              <p class="text-sm text-[#6B6459]">
+                Need at least 1 transcribed memory
+              </p>
+            <% end %>
+          </div>
+        <% end %>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script>
+function copyInviteLink() {
+  const input = document.getElementById('invite-link');
+  input.select();
+  document.execCommand('copy');
+  alert('Link copied to clipboard!');
+}
+</script>

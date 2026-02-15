@@ -1,0 +1,97 @@
+<% content_for :title, "Create a Lantern" %>
+
+<%#
+  Screen 3: Lantern Creation Wizard - Initial Step
+  Just get the name to start, then redirect to full wizard
+%>
+
+<div class="min-h-screen flex flex-col">
+  <!-- Twilight gradient background -->
+  <div class="fixed inset-0 bg-gradient-to-b from-[#1E2A4A] via-[#263654] to-[#2D3F66]"></div>
+  
+  <!-- Ambient glow -->
+  <div class="fixed inset-0 pointer-events-none">
+    <div class="absolute top-1/3 left-1/2 -translate-x-1/2 w-[500px] h-[500px] 
+                bg-gradient-radial from-[#E8A848]/20 via-[#E8A848]/5 to-transparent 
+                rounded-full blur-3xl"></div>
+  </div>
+
+  <!-- Content -->
+  <div class="relative z-10 flex-1 flex items-center justify-center px-4 py-12">
+    <div class="w-full max-w-[480px]">
+      
+      <!-- Header -->
+      <header class="text-center mb-10">
+        <div class="inline-flex items-center justify-center mb-6">
+          <span class="text-6xl lantern-glow">🏮</span>
+        </div>
+        
+        <h1 class="font-serif text-3xl sm:text-4xl text-[#FDF8F3] mb-4 leading-tight">
+          Light a lantern for someone special
+        </h1>
+        <p class="text-[#F5D89A]/90 text-lg max-w-sm mx-auto">
+          Gather memories from those who knew them best, and weave them into a lasting tribute.
+        </p>
+      </header>
+
+      <!-- Form card -->
+      <div class="bg-[#FDF8F3] rounded-2xl shadow-2xl shadow-black/20 overflow-hidden">
+        <div class="h-1 bg-gradient-to-r from-[#E8A848] via-[#F5D89A] to-[#E8A848]"></div>
+        
+        <div class="p-8 sm:p-10">
+          <%= form_with model: @memorial, url: lanterns_path, class: "space-y-6" do |f| %>
+            
+            <div class="space-y-2">
+              <%= f.label :name, class: "block text-lg font-medium text-[#1E2A4A]" do %>
+                Who is this lantern for?
+              <% end %>
+              <p class="text-sm text-[#6B6459] mb-3">Enter their full name as you'd like it to appear in their biography.</p>
+              <%= f.text_field :name, 
+                  autofocus: true,
+                  required: true,
+                  placeholder: "e.g., Margaret Eleanor Thompson",
+                  class: "w-full px-4 py-4 bg-white border-2 border-[#D4C5B0] rounded-xl 
+                          text-[#1E2A4A] text-lg placeholder-[#8B8178]
+                          focus:border-[#E8A848] focus:ring-2 focus:ring-[#E8A848]/20 
+                          focus:outline-none transition-colors duration-200" %>
+            </div>
+
+            <div class="pt-4">
+              <%= f.submit "Begin creating their lantern →", 
+                  class: "w-full py-4 px-6 bg-[#E8A848] hover:bg-[#D4953D] 
+                          text-[#1E2A4A] font-semibold text-lg rounded-xl
+                          shadow-lg shadow-[#E8A848]/30
+                          focus:outline-none focus:ring-2 focus:ring-[#1E2A4A] focus:ring-offset-2
+                          transform hover:translate-y-[-1px] active:translate-y-0
+                          transition-all duration-200 cursor-pointer" %>
+            </div>
+          <% end %>
+        </div>
+      </div>
+
+      <!-- What to expect -->
+      <div class="mt-8 text-center">
+        <p class="text-[#F5D89A]/70 text-sm">
+          You'll add more details in the next few steps. It only takes about 5 minutes.
+        </p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+  .bg-gradient-radial {
+    background: radial-gradient(ellipse at center, var(--tw-gradient-from), var(--tw-gradient-via), var(--tw-gradient-to));
+  }
+  
+  @keyframes lantern-warmth {
+    0%, 100% { filter: drop-shadow(0 0 15px rgba(232, 168, 72, 0.5)); transform: scale(1); }
+    50% { filter: drop-shadow(0 0 25px rgba(232, 168, 72, 0.7)); transform: scale(1.03); }
+  }
+  
+  .lantern-glow { animation: lantern-warmth 3s ease-in-out infinite; display: inline-block; }
+  
+  @media (prefers-reduced-motion: reduce) {
+    .lantern-glow { animation: none; filter: drop-shadow(0 0 15px rgba(232, 168, 72, 0.5)); }
+  }
+</style>

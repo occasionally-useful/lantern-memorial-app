@@ -1,0 +1,29 @@
+<%#
+  Refined Error Messages — Lantern Memorial Biographies
+  
+  Gentle but clear error communication.
+  Warm red that doesn't feel harsh or alarming.
+%>
+
+<% if resource.errors.any? %>
+  <div class="p-4 bg-[#FEF2F2] border border-[#FECACA] rounded-xl" role="alert" aria-live="polite">
+    <div class="flex items-start gap-3">
+      <svg class="w-5 h-5 text-[#DC2626] mt-0.5 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true">
+        <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd"/>
+      </svg>
+      <div>
+        <p class="text-sm font-medium text-[#991B1B]">
+          <%= resource.errors.count == 1 ? "There's an issue with your submission:" : "Please fix the following:" %>
+        </p>
+        <ul class="mt-1.5 space-y-1 text-sm text-[#B91C1C]">
+          <% resource.errors.full_messages.each do |message| %>
+            <li class="flex items-start gap-1.5">
+              <span class="text-[#DC2626] mt-1.5">•</span>
+              <span><%= message %></span>
+            </li>
+          <% end %>
+        </ul>
+      </div>
+    </div>
+  </div>
+<% end %>

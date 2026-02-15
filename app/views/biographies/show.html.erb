@@ -1,0 +1,220 @@
+<% content_for :title, "Biography — #{@memorial.name}" %>
+
+<%#
+  Screen 8: Biography Preview/Export
+  Document-style centered view, styled as PDF will appear
+%>
+
+<div class="min-h-screen bg-[#F5EDE3]">
+  <!-- Top controls -->
+  <header class="sticky top-0 z-20 bg-white/95 backdrop-blur-sm border-b border-[#E8DFD0] py-4 px-4">
+    <div class="max-w-4xl mx-auto flex items-center justify-between">
+      <div class="flex items-center gap-4">
+        <%= link_to dashboard_path, class: "flex items-center gap-2 text-sm text-[#6B6459] hover:text-[#1E2A4A]" do %>
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/>
+          </svg>
+          Back to dashboard
+        <% end %>
+        
+        <span class="text-sm text-[#8B8178]">
+          Version <%= @biography.version %> • Generated <%= @biography.created_at.strftime('%b %d, %Y') %>
+        </span>
+      </div>
+      
+      <div class="flex items-center gap-3">
+        <% if @memorial.memories.where('updated_at > ?', @biography.created_at).any? %>
+          <%= link_to regenerate_memorial_biography_path(@memorial, @biography), 
+              method: :post, 
+              class: "px-4 py-2 text-sm border border-[#D4C5B0] rounded-lg text-[#6B6459] hover:bg-[#F5EDE3]",
+              data: { turbo_method: :post } do %>
+            <svg class="w-4 h-4 inline mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+            </svg>
+            Regenerate
+          <% end %>
+        <% end %>
+        
+        <%= link_to download_pdf_memorial_biography_path(@memorial, @biography), class: "btn btn-primary" do %>
+          <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
+          </svg>
+          Download PDF
+        <% end %>
+      </div>
+    </div>
+  </header>
+
+  <!-- Biography document -->
+  <main class="py-12 px-4">
+    <article class="max-w-[700px] mx-auto bg-[#FDF8F3] shadow-xl rounded-lg overflow-hidden">
+      <!-- Paper texture -->
+      <div class="paper-texture">
+        <div class="p-12 sm:p-16">
+          
+          <!-- Cover section -->
+          <header class="text-center mb-16 pb-12 border-b border-[#E8DFD0]">
+            <% if @memorial.photo_url.present? %>
+              <img src="<%= @memorial.photo_url %>" alt="<%= @memorial.name %>" 
+                   class="w-32 h-32 rounded-full object-cover mx-auto mb-8 border-4 border-[#E8A848]/30">
+            <% else %>
+              <div class="w-32 h-32 rounded-full bg-[#E8A848]/20 mx-auto mb-8 flex items-center justify-center">
+                <span class="text-5xl">🏮</span>
+              </div>
+            <% end %>
+            
+            <h1 class="font-serif text-4xl sm:text-5xl text-[#1E2A4A] mb-4">
+              <%= @memorial.name %>
+            </h1>
+            
+            <% if @memorial.birth_date || @memorial.death_date %>
+              <p class="text-xl text-[#6B6459]">
+                <%= @memorial.birth_date&.strftime('%B %d, %Y') %>
+                <% if @memorial.death_date %>
+                  — <%= @memorial.death_date.strftime('%B %d, %Y') %>
+                <% end %>
+              </p>
+            <% end %>
+            
+            <p class="text-lg text-[#8B8178] italic mt-6">
+              A life remembered by those who loved them
+            </p>
+          </header>
+
+          <!-- Biography content -->
+          <div class="prose-literary biography-content">
+            <% if @biography.content.present? %>
+              <%= simple_format(@biography.content, {}, wrapper_tag: 'div') %>
+            <% else %>
+              <div class="text-center py-12">
+                <div class="w-16 h-16 mx-auto mb-4 rounded-full bg-[#E8A848]/10 flex items-center justify-center">
+                  <span class="text-2xl lantern-pulse">🏮</span>
+                </div>
+                <p class="text-[#6B6459]">Biography is being generated...</p>
+                <p class="text-sm text-[#8B8178] mt-2">This usually takes a few minutes.</p>
+              </div>
+            <% end %>
+          </div>
+
+          <!-- Contributor acknowledgment -->
+          <% if @memorial.contributors.where(status: 'completed').any? %>
+            <footer class="mt-16 pt-12 border-t border-[#E8DFD0]">
+              <div class="text-center">
+                <p class="text-sm text-[#8B8178] uppercase tracking-wider mb-6">
+                  This biography was created with memories shared by
+                </p>
+                <div class="flex flex-wrap justify-center gap-4">
+                  <% @memorial.contributors.where(status: 'completed').each do |contributor| %>
+                    <div class="px-4 py-2 bg-[#F5EDE3] rounded-full">
+                      <span class="font-medium text-[#1E2A4A]"><%= contributor.name %></span>
+                      <% if contributor.relationship.present? %>
+                        <span class="text-[#6B6459] text-sm ml-1">(<%= contributor.relationship.humanize %>)</span>
+                      <% end %>
+                    </div>
+                  <% end %>
+                </div>
+              </div>
+              
+              <!-- Lantern branding -->
+              <div class="mt-12 text-center">
+                <span class="text-2xl">🏮</span>
+                <p class="text-xs text-[#8B8178] mt-2">Created with Lantern</p>
+              </div>
+            </footer>
+          <% end %>
+        </div>
+      </div>
+    </article>
+  </main>
+</div>
+
+<style>
+  .biography-content {
+    font-family: 'Crimson Text', 'Libre Baskerville', Georgia, serif;
+    font-size: 1.125rem;
+    line-height: 1.9;
+    color: #2D2D2D;
+  }
+
+  .biography-content h2,
+  .biography-content h3 {
+    font-family: 'Lora', Georgia, serif;
+    color: #1E2A4A;
+    margin-top: 2.5rem;
+    margin-bottom: 1rem;
+  }
+
+  .biography-content h2 {
+    font-size: 1.75rem;
+    font-weight: 500;
+  }
+
+  .biography-content h3 {
+    font-size: 1.25rem;
+    font-weight: 500;
+  }
+
+  .biography-content p {
+    margin-bottom: 1.5rem;
+    text-indent: 1.5rem;
+  }
+
+  .biography-content p:first-of-type {
+    text-indent: 0;
+  }
+
+  .biography-content blockquote {
+    margin: 2rem 0;
+    padding: 1.5rem 2rem;
+    background: linear-gradient(135deg, rgba(232, 168, 72, 0.08) 0%, rgba(232, 168, 72, 0.02) 100%);
+    border-left: 3px solid #E8A848;
+    border-radius: 0 8px 8px 0;
+    font-style: italic;
+  }
+
+  .biography-content blockquote p {
+    text-indent: 0;
+    margin-bottom: 0.5rem;
+  }
+
+  .biography-content blockquote cite {
+    display: block;
+    margin-top: 0.5rem;
+    font-size: 0.9rem;
+    font-style: normal;
+    color: #6B6459;
+  }
+
+  /* Section dividers */
+  .biography-content hr {
+    border: none;
+    text-align: center;
+    margin: 3rem 0;
+  }
+
+  .biography-content hr::before {
+    content: '🏮';
+    font-size: 1.25rem;
+    opacity: 0.5;
+  }
+
+  /* Print styles */
+  @media print {
+    body {
+      background: white !important;
+    }
+    
+    header, .btn, button {
+      display: none !important;
+    }
+    
+    article {
+      box-shadow: none !important;
+      border-radius: 0 !important;
+    }
+    
+    .biography-content {
+      font-size: 11pt;
+    }
+  }
+</style>

@@ -1,0 +1,84 @@
+<% content_for :title, "Edit #{@memorial.name}" %>
+
+<div class="min-h-screen bg-[#FDF8F3]">
+  <!-- Header -->
+  <header class="bg-[#1E2A4A] text-[#FDF8F3] py-6">
+    <div class="max-w-5xl mx-auto px-6 flex justify-between items-center">
+      <div class="flex items-center gap-3">
+        <%= link_to root_path, class: "flex items-center gap-3" do %>
+          <span class="text-3xl">🏮</span>
+          <span class="font-serif text-2xl">Lantern</span>
+        <% end %>
+      </div>
+      <nav>
+        <%= link_to "← Back to Memorial", memorial_path(@memorial), class: "text-[#F5D89A] hover:text-[#FDF8F3] transition-colors" %>
+      </nav>
+    </div>
+  </header>
+
+  <main class="max-w-2xl mx-auto px-6 py-12">
+    <h1 class="text-4xl font-serif text-[#1E2A4A] mb-8">Edit Memorial</h1>
+
+    <%= form_with model: @memorial, class: "space-y-6" do |f| %>
+      <% if @memorial.errors.any? %>
+        <div class="bg-red-50 border border-red-200 rounded-lg p-4 text-red-700">
+          <h3 class="font-semibold mb-2">Please fix the following errors:</h3>
+          <ul class="list-disc list-inside">
+            <% @memorial.errors.full_messages.each do |error| %>
+              <li><%= error %></li>
+            <% end %>
+          </ul>
+        </div>
+      <% end %>
+
+      <div>
+        <%= f.label :name, "Their Name", class: "block text-[#2D2D2D] font-medium mb-2" %>
+        <%= f.text_field :name, class: "input", required: true %>
+      </div>
+
+      <div class="grid md:grid-cols-2 gap-6">
+        <div>
+          <%= f.label :birth_date, "Date of Birth", class: "block text-[#2D2D2D] font-medium mb-2" %>
+          <%= f.date_field :birth_date, class: "input" %>
+        </div>
+
+        <div>
+          <%= f.label :death_date, "Date of Passing", class: "block text-[#2D2D2D] font-medium mb-2" %>
+          <%= f.date_field :death_date, class: "input" %>
+        </div>
+      </div>
+
+      <div>
+        <%= f.label :photo_url, "Photo URL", class: "block text-[#2D2D2D] font-medium mb-2" %>
+        <%= f.url_field :photo_url, class: "input", placeholder: "https://..." %>
+      </div>
+
+      <div>
+        <%= f.label :description, "About Them", class: "block text-[#2D2D2D] font-medium mb-2" %>
+        <%= f.text_area :description, class: "input min-h-[120px]" %>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <%= f.check_box :published, class: "w-5 h-5 rounded border-[#F5EDE3]" %>
+        <%= f.label :published, "Published (make biography publicly viewable)", class: "text-[#2D2D2D]" %>
+      </div>
+
+      <div class="pt-4 flex gap-4">
+        <%= f.submit "Save Changes", class: "btn btn-primary flex-1" %>
+        <%= link_to "Cancel", memorial_path(@memorial), class: "btn btn-secondary" %>
+      </div>
+    <% end %>
+
+    <!-- Danger Zone -->
+    <div class="mt-12 pt-8 border-t border-[#F5EDE3]">
+      <h2 class="text-xl font-serif text-[#E87461] mb-4">Danger Zone</h2>
+      <p class="text-[#6B6459] mb-4">
+        Deleting this memorial will permanently remove all memories and biographies.
+      </p>
+      <%= button_to "Delete Memorial", memorial_path(@memorial), 
+                    method: :delete, 
+                    class: "btn bg-[#E87461] text-white hover:bg-[#D15A47]",
+                    data: { confirm: "Are you sure? This cannot be undone." } %>
+    </div>
+  </main>
+</div>

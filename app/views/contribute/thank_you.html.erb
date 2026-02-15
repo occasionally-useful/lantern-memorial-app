@@ -1,0 +1,117 @@
+<% content_for :title, "Thank You" %>
+
+<%#
+  Thank you page after recording session
+%>
+
+<div class="min-h-screen flex flex-col">
+  <!-- Twilight gradient background -->
+  <div class="fixed inset-0 bg-gradient-to-b from-[#1E2A4A] via-[#263654] to-[#2D3F66]"></div>
+  
+  <!-- Content -->
+  <div class="relative z-10 flex-1 flex items-center justify-center px-4 py-12">
+    <div class="w-full max-w-[500px] text-center">
+      
+      <!-- Glowing lantern illustration -->
+      <div class="mb-8">
+        <div class="inline-block lantern-bright">
+          <svg width="120" height="180" viewBox="0 0 80 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <ellipse cx="40" cy="110" rx="30" ry="8" fill="#E8A848" fill-opacity="0.4"/>
+            <path d="M20 30 Q20 10 40 10 Q60 10 60 30 L55 90 Q55 95 40 95 Q25 95 25 90 Z" fill="#E8A848"/>
+            <path d="M25 35 Q25 20 40 20 Q55 20 55 35" stroke="#FDF8F3" stroke-width="1.5" fill="none" opacity="0.7"/>
+            <ellipse cx="40" cy="55" rx="18" ry="30" fill="#FDF8F3" fill-opacity="0.4"/>
+            <rect x="35" y="5" width="10" height="8" rx="2" fill="#2D2D2D" opacity="0.6"/>
+          </svg>
+        </div>
+      </div>
+      
+      <h1 class="font-serif text-3xl sm:text-4xl text-[#FDF8F3] mb-4">
+        Thank you for sharing
+      </h1>
+      
+      <p class="text-xl text-[#F5D89A] mb-8 leading-relaxed">
+        Your memories of <%= @memorial.name %> are now part of their lasting story.
+      </p>
+
+      <!-- What happens next -->
+      <div class="bg-[#FDF8F3]/10 backdrop-blur-sm rounded-2xl p-6 mb-10 text-left">
+        <h2 class="text-lg font-semibold text-[#FDF8F3] mb-4">What happens next?</h2>
+        <ul class="space-y-3 text-[#F5D89A]/90">
+          <li class="flex items-start gap-3">
+            <svg class="w-5 h-5 text-[#7DA68D] flex-shrink-0 mt-0.5" fill="currentColor" viewBox="0 0 20 20">
+              <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/>
+            </svg>
+            <span>Your recording will be transcribed and reviewed</span>
+          </li>
+          <li class="flex items-start gap-3">
+            <svg class="w-5 h-5 text-[#7DA68D] flex-shrink-0 mt-0.5" fill="currentColor" viewBox="0 0 20 20">
+              <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/>
+            </svg>
+            <span>Your stories will be woven together with other contributors</span>
+          </li>
+          <li class="flex items-start gap-3">
+            <svg class="w-5 h-5 text-[#7DA68D] flex-shrink-0 mt-0.5" fill="currentColor" viewBox="0 0 20 20">
+              <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/>
+            </svg>
+            <span>A beautiful biography will be created to celebrate their life</span>
+          </li>
+          <% if @contributor.send_biography? %>
+            <li class="flex items-start gap-3">
+              <svg class="w-5 h-5 text-[#E8A848] flex-shrink-0 mt-0.5" fill="currentColor" viewBox="0 0 20 20">
+                <path d="M2.003 5.884L10 9.882l7.997-3.998A2 2 0 0016 4H4a2 2 0 00-1.997 1.884z"/>
+                <path d="M18 8.118l-8 4-8-4V14a2 2 0 002 2h12a2 2 0 002-2V8.118z"/>
+              </svg>
+              <span>You'll receive a copy when it's complete</span>
+            </li>
+          <% end %>
+        </ul>
+      </div>
+
+      <!-- Record another session -->
+      <div class="space-y-4">
+        <a href="<%= contribute_record_path(@contributor.token) %>" 
+           class="inline-flex items-center gap-2 px-6 py-3 bg-[#E8A848] hover:bg-[#D4953D] text-[#1E2A4A] font-semibold rounded-xl transition-colors">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z"/>
+          </svg>
+          <span>Record another memory</span>
+        </a>
+        
+        <p class="text-[#F5D89A]/60 text-sm">
+          Have more to share? You can record additional sessions anytime.
+        </p>
+      </div>
+
+      <!-- Footer -->
+      <footer class="mt-16">
+        <div class="flex items-center justify-center gap-2 text-[#F5D89A]/40 text-sm">
+          <span>🏮</span>
+          <span>Lantern — Preserving memories, together</span>
+        </div>
+      </footer>
+    </div>
+  </div>
+</div>
+
+<style>
+  @keyframes lantern-glow {
+    0%, 100% { 
+      filter: drop-shadow(0 0 20px rgba(232, 168, 72, 0.6)) drop-shadow(0 0 40px rgba(232, 168, 72, 0.3));
+    }
+    50% { 
+      filter: drop-shadow(0 0 30px rgba(232, 168, 72, 0.8)) drop-shadow(0 0 60px rgba(232, 168, 72, 0.4));
+    }
+  }
+  
+  .lantern-bright {
+    animation: lantern-glow 3s ease-in-out infinite;
+    display: inline-block;
+  }
+  
+  @media (prefers-reduced-motion: reduce) {
+    .lantern-bright {
+      animation: none;
+      filter: drop-shadow(0 0 20px rgba(232, 168, 72, 0.6));
+    }
+  }
+</style>

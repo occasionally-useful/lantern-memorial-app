@@ -1,0 +1,180 @@
+<% content_for :title, "Welcome" %>
+
+<!-- Hero Section -->
+<section class="relative min-h-screen flex items-center justify-center overflow-hidden">
+  <!-- Twilight sky background gradient -->
+  <div class="absolute inset-0 bg-gradient-to-b from-[#1E2A4A] via-[#2D3F66] to-[#4A3F6B]"></div>
+  
+  <!-- Stars (subtle) -->
+  <div class="absolute inset-0 opacity-40">
+    <div class="absolute w-1 h-1 bg-white rounded-full top-[10%] left-[15%]"></div>
+    <div class="absolute w-1 h-1 bg-white rounded-full top-[20%] left-[45%]"></div>
+    <div class="absolute w-0.5 h-0.5 bg-white rounded-full top-[15%] left-[75%]"></div>
+    <div class="absolute w-1 h-1 bg-white rounded-full top-[25%] left-[85%]"></div>
+    <div class="absolute w-0.5 h-0.5 bg-white rounded-full top-[8%] left-[55%]"></div>
+    <div class="absolute w-1 h-1 bg-white rounded-full top-[30%] left-[25%]"></div>
+  </div>
+  
+  <!-- Floating lanterns illustration -->
+  <div class="absolute inset-0 pointer-events-none">
+    <!-- Main lantern (center-left) -->
+    <div class="absolute top-[20%] left-[20%] lantern-pulse">
+      <svg width="80" height="120" viewBox="0 0 80 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <ellipse cx="40" cy="100" rx="20" ry="5" fill="#E8A848" fill-opacity="0.3"/>
+        <path d="M20 30 Q20 10 40 10 Q60 10 60 30 L55 90 Q55 95 40 95 Q25 95 25 90 Z" fill="#E8A848" fill-opacity="0.9"/>
+        <path d="M25 35 Q25 20 40 20 Q55 20 55 35" stroke="#FDF8F3" stroke-width="1" fill="none" opacity="0.5"/>
+        <ellipse cx="40" cy="55" rx="15" ry="25" fill="#FDF8F3" fill-opacity="0.2"/>
+        <rect x="35" y="5" width="10" height="8" rx="2" fill="#2D2D2D" opacity="0.6"/>
+      </svg>
+    </div>
+    
+    <!-- Secondary lantern (right, higher) -->
+    <div class="absolute top-[12%] right-[25%] lantern-pulse" style="animation-delay: 0.5s;">
+      <svg width="60" height="90" viewBox="0 0 80 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <ellipse cx="40" cy="100" rx="15" ry="4" fill="#E8A848" fill-opacity="0.25"/>
+        <path d="M20 30 Q20 10 40 10 Q60 10 60 30 L55 90 Q55 95 40 95 Q25 95 25 90 Z" fill="#E8A848" fill-opacity="0.85"/>
+        <ellipse cx="40" cy="55" rx="12" ry="20" fill="#FDF8F3" fill-opacity="0.15"/>
+        <rect x="35" y="5" width="10" height="8" rx="2" fill="#2D2D2D" opacity="0.5"/>
+      </svg>
+    </div>
+    
+    <!-- Small distant lantern -->
+    <div class="absolute top-[8%] left-[60%] lantern-pulse" style="animation-delay: 1s;">
+      <svg width="30" height="45" viewBox="0 0 80 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M20 30 Q20 10 40 10 Q60 10 60 30 L55 90 Q55 95 40 95 Q25 95 25 90 Z" fill="#E8A848" fill-opacity="0.7"/>
+      </svg>
+    </div>
+  </div>
+  
+  <!-- Content -->
+  <div class="relative z-10 text-center px-6 max-w-3xl mx-auto">
+    <h1 class="text-5xl md:text-6xl lg:text-7xl font-serif text-[#FDF8F3] mb-6 leading-tight">
+      Every life tells<br>a story worth keeping
+    </h1>
+    
+    <p class="text-xl md:text-2xl text-[#F5D89A] mb-12 font-light leading-relaxed max-w-2xl mx-auto">
+      Gather memories from everyone who knew them. 
+      Record, share, and weave them into a beautiful biography 
+      that celebrates a life well-lived.
+    </p>
+    
+    <div class="flex flex-col sm:flex-row gap-4 justify-center">
+      <% if user_signed_in? %>
+        <%= link_to "My Memorials", dashboard_path, class: "btn btn-primary text-lg px-8 py-4" %>
+      <% else %>
+        <%= link_to "Get Started", new_user_registration_path, class: "btn btn-primary text-lg px-8 py-4" %>
+      <% end %>
+      <%= link_to "See how it works", "#how-it-works", class: "btn btn-ghost text-[#FDF8F3] border-2 border-[#FDF8F3]/30 hover:bg-[#FDF8F3]/10 text-lg px-8 py-4" %>
+    </div>
+  </div>
+  
+  <!-- Scroll indicator -->
+  <div class="absolute bottom-8 left-1/2 -translate-x-1/2 text-[#FDF8F3]/50 animate-bounce">
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <path d="M12 5v14M19 12l-7 7-7-7"/>
+    </svg>
+  </div>
+</section>
+
+<!-- How It Works -->
+<section id="how-it-works" class="py-24 px-6 bg-[#FDF8F3]">
+  <div class="max-w-5xl mx-auto">
+    <h2 class="text-4xl md:text-5xl font-serif text-center text-[#1E2A4A] mb-4">
+      How Lantern Works
+    </h2>
+    <p class="text-xl text-[#6B6459] text-center mb-16 max-w-2xl mx-auto">
+      A simple, heartfelt process that brings people together to honor someone special.
+    </p>
+    
+    <div class="grid md:grid-cols-3 gap-8">
+      <!-- Step 1 -->
+      <div class="card text-center bg-watercolor-amber">
+        <div class="w-16 h-16 mx-auto mb-6 rounded-full bg-[#E8A848]/20 flex items-center justify-center">
+          <span class="text-3xl">🏮</span>
+        </div>
+        <h3 class="text-2xl font-serif text-[#1E2A4A] mb-3">Create a Memorial</h3>
+        <p class="text-[#6B6459]">
+          Start by naming your loved one and adding a photo. This becomes 
+          the gathering place for memories.
+        </p>
+      </div>
+      
+      <!-- Step 2 -->
+      <div class="card text-center bg-watercolor-coral">
+        <div class="w-16 h-16 mx-auto mb-6 rounded-full bg-[#E87461]/20 flex items-center justify-center">
+          <span class="text-3xl">💬</span>
+        </div>
+        <h3 class="text-2xl font-serif text-[#1E2A4A] mb-3">Invite Contributors</h3>
+        <p class="text-[#6B6459]">
+          Share a simple link with family and friends. Anyone can 
+          record a memory—no account needed.
+        </p>
+      </div>
+      
+      <!-- Step 3 -->
+      <div class="card text-center bg-watercolor-night">
+        <div class="w-16 h-16 mx-auto mb-6 rounded-full bg-[#1E2A4A]/10 flex items-center justify-center">
+          <span class="text-3xl">🎙️</span>
+        </div>
+        <h3 class="text-2xl font-serif text-[#1E2A4A] mb-3">Record & Reflect</h3>
+        <p class="text-[#6B6459]">
+          Contributors share stories in their own voice. Audio captures 
+          emotion that text alone cannot.
+        </p>
+      </div>
+    </div>
+    
+    <!-- The magic -->
+    <div class="mt-16 text-center">
+      <div class="inline-block p-8 rounded-2xl bg-gradient-to-b from-[#1E2A4A] to-[#2D3F66]">
+        <div class="text-4xl mb-4">✨</div>
+        <h3 class="text-2xl font-serif text-[#FDF8F3] mb-3">The Magic Happens</h3>
+        <p class="text-[#F5D89A] max-w-md">
+          Lantern transcribes each memory and weaves them together into 
+          a cohesive, beautiful biography—capturing a life in full.
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Emotional testimonial/example -->
+<section class="py-24 px-6 bg-[#F5EDE3]">
+  <div class="max-w-3xl mx-auto text-center">
+    <blockquote class="prose-literary text-2xl md:text-3xl italic text-[#2D2D2D] mb-8 leading-relaxed">
+      "Reading all these memories together—stories I'd never heard, 
+      moments from before I was born—it felt like meeting my grandmother 
+      all over again."
+    </blockquote>
+    <p class="text-[#6B6459]">— Sarah, who created a memorial for her grandmother</p>
+  </div>
+</section>
+
+<!-- Call to Action -->
+<section class="py-24 px-6 bg-[#1E2A4A] text-center">
+  <div class="max-w-2xl mx-auto">
+    <h2 class="text-4xl font-serif text-[#FDF8F3] mb-6">
+      Begin preserving their story
+    </h2>
+    <p class="text-xl text-[#F5D89A] mb-10">
+      It's free to create a memorial. Invite as many people as you'd like.
+    </p>
+    <%= link_to "Create a Memorial", "#", class: "btn btn-primary text-lg px-10 py-4" %>
+  </div>
+</section>
+
+<!-- Footer -->
+<footer class="py-12 px-6 bg-[#141C33] text-[#6B6459]">
+  <div class="max-w-5xl mx-auto flex flex-col md:flex-row justify-between items-center gap-6">
+    <div class="flex items-center gap-2">
+      <span class="text-2xl">🏮</span>
+      <span class="font-serif text-xl text-[#FDF8F3]">Lantern</span>
+    </div>
+    <nav class="flex gap-8 text-sm">
+      <%= link_to "About", "#", class: "hover:text-[#FDF8F3] transition-colors" %>
+      <%= link_to "Privacy", "#", class: "hover:text-[#FDF8F3] transition-colors" %>
+      <%= link_to "Contact", "#", class: "hover:text-[#FDF8F3] transition-colors" %>
+    </nav>
+    <p class="text-sm">Built with care by NearFuture.tech</p>
+  </div>
+</footer>

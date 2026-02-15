@@ -1,0 +1,71 @@
+<% content_for :title, "Create Memorial" %>
+
+<div class="min-h-screen bg-[#FDF8F3]">
+  <!-- Header -->
+  <header class="bg-[#1E2A4A] text-[#FDF8F3] py-6">
+    <div class="max-w-5xl mx-auto px-6 flex justify-between items-center">
+      <div class="flex items-center gap-3">
+        <%= link_to root_path, class: "flex items-center gap-3" do %>
+          <span class="text-3xl">🏮</span>
+          <span class="font-serif text-2xl">Lantern</span>
+        <% end %>
+      </div>
+      <nav>
+        <%= link_to "← Back to Memorials", memorials_path, class: "text-[#F5D89A] hover:text-[#FDF8F3] transition-colors" %>
+      </nav>
+    </div>
+  </header>
+
+  <main class="max-w-2xl mx-auto px-6 py-12">
+    <h1 class="text-4xl font-serif text-[#1E2A4A] mb-2">Create a Memorial</h1>
+    <p class="text-[#6B6459] mb-8">Honor someone special by gathering memories from everyone who knew them.</p>
+
+    <%= form_with model: @memorial, class: "space-y-6" do |f| %>
+      <% if @memorial.errors.any? %>
+        <div class="bg-red-50 border border-red-200 rounded-lg p-4 text-red-700">
+          <h3 class="font-semibold mb-2">Please fix the following errors:</h3>
+          <ul class="list-disc list-inside">
+            <% @memorial.errors.full_messages.each do |error| %>
+              <li><%= error %></li>
+            <% end %>
+          </ul>
+        </div>
+      <% end %>
+
+      <div>
+        <%= f.label :name, "Their Name", class: "block text-[#2D2D2D] font-medium mb-2" %>
+        <%= f.text_field :name, class: "input", placeholder: "e.g., Margaret Eleanor Thompson", required: true %>
+      </div>
+
+      <div class="grid md:grid-cols-2 gap-6">
+        <div>
+          <%= f.label :birth_date, "Date of Birth", class: "block text-[#2D2D2D] font-medium mb-2" %>
+          <%= f.date_field :birth_date, class: "input" %>
+          <p class="text-sm text-[#6B6459] mt-1">Optional</p>
+        </div>
+
+        <div>
+          <%= f.label :death_date, "Date of Passing", class: "block text-[#2D2D2D] font-medium mb-2" %>
+          <%= f.date_field :death_date, class: "input" %>
+          <p class="text-sm text-[#6B6459] mt-1">Optional</p>
+        </div>
+      </div>
+
+      <div>
+        <%= f.label :photo_url, "Photo URL", class: "block text-[#2D2D2D] font-medium mb-2" %>
+        <%= f.url_field :photo_url, class: "input", placeholder: "https://..." %>
+        <p class="text-sm text-[#6B6459] mt-1">Link to a photo (file upload coming soon)</p>
+      </div>
+
+      <div>
+        <%= f.label :description, "About Them", class: "block text-[#2D2D2D] font-medium mb-2" %>
+        <%= f.text_area :description, class: "input min-h-[120px]", placeholder: "A few words about who they were—their personality, what they loved, how they made people feel..." %>
+        <p class="text-sm text-[#6B6459] mt-1">This helps guide the biography generation</p>
+      </div>
+
+      <div class="pt-4">
+        <%= f.submit "Create Memorial", class: "btn btn-primary w-full text-lg py-4" %>
+      </div>
+    <% end %>
+  </main>
+</div>

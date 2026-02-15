@@ -1,0 +1,111 @@
+<% content_for :title, "Reset Password" %>
+
+<%# 
+  Password Reset Request — Lantern Memorial Biographies
+  
+  A moment of vulnerability — handle with care.
+  Keep it simple, reassuring, and helpful.
+%>
+
+<div class="min-h-screen flex flex-col">
+  <!-- Twilight gradient background -->
+  <div class="fixed inset-0 bg-gradient-to-b from-[#1E2A4A] via-[#263654] to-[#2D3F66]"></div>
+  
+  <!-- Subtle ambient glow -->
+  <div class="fixed inset-0 pointer-events-none">
+    <div class="absolute top-0 left-1/2 -translate-x-1/2 w-[600px] h-[400px] 
+                bg-gradient-radial from-[#E8A848]/20 via-[#E8A848]/5 to-transparent 
+                rounded-full blur-3xl"></div>
+  </div>
+
+  <!-- Main content -->
+  <div class="relative z-10 flex-1 flex items-center justify-center px-4 py-12 sm:px-6">
+    <div class="w-full max-w-[420px]">
+      
+      <!-- Header -->
+      <header class="text-center mb-10">
+        <div class="inline-flex items-center justify-center mb-6">
+          <span class="text-5xl lantern-glow" role="img" aria-label="Lantern">🏮</span>
+        </div>
+        
+        <h1 class="font-serif text-[2rem] sm:text-[2.25rem] text-[#FDF8F3] mb-3 leading-tight">
+          Reset your password
+        </h1>
+        <p class="text-[#F5D89A]/90 text-lg">
+          We'll send you a link to get back in
+        </p>
+      </header>
+
+      <!-- Form card -->
+      <div class="bg-[#FDF8F3] rounded-2xl shadow-2xl shadow-black/20 overflow-hidden">
+        <div class="h-1 bg-gradient-to-r from-[#E8A848] via-[#F5D89A] to-[#E8A848]"></div>
+        
+        <div class="p-8 sm:p-10">
+          <%= form_for(resource, as: resource_name, url: password_path(resource_name), 
+                       html: { method: :post, class: "space-y-6", "aria-label": "Password reset form" }) do |f| %>
+            <%= render "devise/shared/error_messages", resource: resource %>
+
+            <!-- Email field -->
+            <div class="space-y-2">
+              <%= f.label :email, class: "block text-sm font-medium text-[#1E2A4A]" do %>
+                Email address
+              <% end %>
+              <%= f.email_field :email, 
+                  autofocus: true, 
+                  autocomplete: "email",
+                  required: true,
+                  "aria-required": "true",
+                  class: "w-full px-4 py-3.5 bg-white border border-[#D4C5B0] rounded-xl 
+                          text-[#1E2A4A] placeholder-[#8B8178]
+                          focus:border-[#E8A848] focus:ring-2 focus:ring-[#E8A848]/20 
+                          focus:outline-none transition-colors duration-200",
+                  placeholder: "Enter your email address" %>
+              <p class="text-xs text-[#8B8178] mt-1.5">
+                Enter the email you used to create your account
+              </p>
+            </div>
+
+            <!-- Submit button -->
+            <div class="pt-2">
+              <%= f.submit "Send reset link", 
+                  class: "w-full py-4 px-6 bg-[#1E2A4A] hover:bg-[#2D3F66] 
+                          text-[#FDF8F3] font-semibold text-lg rounded-xl
+                          shadow-lg shadow-[#1E2A4A]/30
+                          focus:outline-none focus:ring-2 focus:ring-[#E8A848] focus:ring-offset-2 focus:ring-offset-[#FDF8F3]
+                          transform hover:translate-y-[-1px] active:translate-y-0
+                          transition-all duration-200 cursor-pointer" %>
+            </div>
+          <% end %>
+        </div>
+        
+        <!-- Footer -->
+        <div class="px-8 sm:px-10 py-6 bg-[#F5EDE0] border-t border-[#E8DFD0]">
+          <p class="text-center text-[#6B6459]">
+            Remember your password? 
+            <%= link_to "Sign in", new_session_path(resource_name),
+                class: "text-[#1E2A4A] font-semibold hover:text-[#E8A848] transition-colors ml-1" %>
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+  .bg-gradient-radial {
+    background: radial-gradient(ellipse at center, var(--tw-gradient-from), var(--tw-gradient-via), var(--tw-gradient-to));
+  }
+  
+  @keyframes lantern-warmth {
+    0%, 100% { filter: drop-shadow(0 0 12px rgba(232, 168, 72, 0.4)); transform: scale(1); }
+    50% { filter: drop-shadow(0 0 20px rgba(232, 168, 72, 0.6)); transform: scale(1.02); }
+  }
+  
+  .lantern-glow { animation: lantern-warmth 4s ease-in-out infinite; display: inline-block; }
+  
+  @media (prefers-reduced-motion: reduce) {
+    .lantern-glow { animation: none; filter: drop-shadow(0 0 12px rgba(232, 168, 72, 0.4)); }
+  }
+  
+  input { transition: border-color 0.2s ease, box-shadow 0.2s ease; }
+</style>

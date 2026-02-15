@@ -1,0 +1,162 @@
+<% content_for :title, "Sign In" %>
+
+<%#
+  Screen 2: Sign Up/Login Page - Sign In variant
+  Layout: Split screen on desktop (illustration left, form right)
+%>
+
+<div class="min-h-screen flex">
+  <!-- Left Panel - Watercolor illustration (hidden on mobile) -->
+  <div class="hidden lg:flex lg:w-1/2 relative bg-gradient-to-br from-[#1E2A4A] via-[#263654] to-[#4A3F6B] overflow-hidden">
+    <!-- Watercolor wash effect -->
+    <div class="absolute inset-0 opacity-30">
+      <div class="absolute top-0 left-0 w-96 h-96 bg-[#E8A848]/30 rounded-full blur-3xl"></div>
+      <div class="absolute bottom-0 right-0 w-80 h-80 bg-[#E87461]/20 rounded-full blur-3xl"></div>
+    </div>
+    
+    <!-- Floating lantern illustration -->
+    <div class="absolute inset-0 flex items-center justify-center">
+      <div class="lantern-float">
+        <svg width="200" height="300" viewBox="0 0 80 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <ellipse cx="40" cy="110" rx="25" ry="6" fill="#E8A848" fill-opacity="0.3"/>
+          <path d="M20 30 Q20 10 40 10 Q60 10 60 30 L55 90 Q55 95 40 95 Q25 95 25 90 Z" fill="#E8A848" fill-opacity="0.9"/>
+          <path d="M25 35 Q25 20 40 20 Q55 20 55 35" stroke="#FDF8F3" stroke-width="1.5" fill="none" opacity="0.5"/>
+          <ellipse cx="40" cy="55" rx="15" ry="25" fill="#FDF8F3" fill-opacity="0.25"/>
+          <rect x="35" y="5" width="10" height="8" rx="2" fill="#2D2D2D" opacity="0.6"/>
+        </svg>
+      </div>
+    </div>
+    
+    <!-- Poetic overlay text -->
+    <div class="absolute bottom-12 left-12 right-12">
+      <p class="text-2xl font-serif text-[#FDF8F3] leading-relaxed italic">
+        "Every memory shared<br>is a light that never fades."
+      </p>
+    </div>
+  </div>
+
+  <!-- Right Panel - Form -->
+  <div class="flex-1 flex items-center justify-center px-4 py-12 sm:px-6 lg:px-12 bg-[#FDF8F3]">
+    <div class="w-full max-w-[420px]">
+      
+      <!-- Header -->
+      <header class="text-center lg:text-left mb-10">
+        <div class="inline-flex items-center gap-2 mb-6 lg:hidden">
+          <span class="text-4xl">🏮</span>
+          <span class="font-serif text-2xl text-[#1E2A4A]">Lantern</span>
+        </div>
+        
+        <h1 class="font-serif text-3xl sm:text-4xl text-[#1E2A4A] mb-3">
+          Welcome back
+        </h1>
+        <p class="text-[#6B6459] text-lg">
+          Sign in to continue preserving precious memories.
+        </p>
+      </header>
+
+      <!-- Form -->
+      <div class="bg-white rounded-2xl shadow-xl shadow-black/5 p-8 sm:p-10 border border-[#E8DFD0]">
+        <%= form_for(resource, as: resource_name, url: session_path(resource_name),
+                     html: { class: "space-y-6" }) do |f| %>
+          
+          <%# Error messages %>
+          <% if flash[:alert] %>
+            <div class="p-4 bg-[#FEF2F2] border border-[#FECACA] rounded-xl" role="alert">
+              <div class="flex items-center gap-3">
+                <svg class="w-5 h-5 text-[#DC2626] flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                  <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd"/>
+                </svg>
+                <p class="text-sm text-[#991B1B]"><%= flash[:alert] %></p>
+              </div>
+            </div>
+          <% end %>
+
+          <!-- Email field -->
+          <div class="space-y-2">
+            <%= f.label :email, class: "block text-sm font-medium text-[#1E2A4A]" do %>
+              Email address
+            <% end %>
+            <%= f.email_field :email, 
+                autofocus: true, 
+                autocomplete: "email",
+                required: true,
+                class: "w-full px-4 py-3.5 bg-white border border-[#D4C5B0] rounded-xl 
+                        text-[#1E2A4A] placeholder-[#8B8178]
+                        focus:border-[#E8A848] focus:ring-2 focus:ring-[#E8A848]/20 
+                        focus:outline-none transition-colors duration-200",
+                placeholder: "you@example.com" %>
+          </div>
+
+          <!-- Password field -->
+          <div class="space-y-2">
+            <div class="flex items-center justify-between">
+              <%= f.label :password, class: "block text-sm font-medium text-[#1E2A4A]" do %>
+                Password
+              <% end %>
+              <%= link_to "Forgot password?", new_password_path(resource_name),
+                  class: "text-sm text-[#6B6459] hover:text-[#E8A848] transition-colors" %>
+            </div>
+            <%= f.password_field :password, 
+                autocomplete: "current-password",
+                required: true,
+                class: "w-full px-4 py-3.5 bg-white border border-[#D4C5B0] rounded-xl 
+                        text-[#1E2A4A] placeholder-[#8B8178]
+                        focus:border-[#E8A848] focus:ring-2 focus:ring-[#E8A848]/20 
+                        focus:outline-none transition-colors duration-200",
+                placeholder: "Enter your password" %>
+          </div>
+
+          <!-- Remember me -->
+          <div class="flex items-center">
+            <%= f.check_box :remember_me, 
+                class: "w-4 h-4 rounded border-[#D4C5B0] text-[#E8A848] focus:ring-[#E8A848] focus:ring-offset-0" %>
+            <%= f.label :remember_me, "Keep me signed in", class: "ml-2 text-sm text-[#6B6459]" %>
+          </div>
+
+          <!-- Submit -->
+          <div class="pt-2">
+            <%= f.submit "Sign in", 
+                class: "w-full py-4 px-6 bg-[#E8A848] hover:bg-[#D4953D] 
+                        text-[#1E2A4A] font-semibold text-lg rounded-xl
+                        shadow-lg shadow-[#E8A848]/30
+                        focus:outline-none focus:ring-2 focus:ring-[#1E2A4A] focus:ring-offset-2
+                        transform hover:translate-y-[-1px] active:translate-y-0
+                        transition-all duration-200 cursor-pointer" %>
+          </div>
+        <% end %>
+      </div>
+
+      <!-- Sign up link -->
+      <p class="mt-8 text-center text-[#6B6459]">
+        Don't have an account? 
+        <%= link_to "Create one", new_registration_path(resource_name),
+            class: "text-[#1E2A4A] font-semibold hover:text-[#E8A848] transition-colors ml-1" %>
+      </p>
+
+      <!-- Back to home -->
+      <div class="mt-6 text-center">
+        <%= link_to root_path, class: "inline-flex items-center gap-2 text-[#8B8178] hover:text-[#6B6459] text-sm transition-colors" do %>
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/>
+          </svg>
+          <span>Back to Lantern</span>
+        <% end %>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+  @keyframes lantern-float {
+    0%, 100% { transform: translateY(0) rotate(-2deg); }
+    50% { transform: translateY(-20px) rotate(2deg); }
+  }
+  
+  .lantern-float {
+    animation: lantern-float 6s ease-in-out infinite;
+  }
+  
+  @media (prefers-reduced-motion: reduce) {
+    .lantern-float { animation: none; }
+  }
+</style>

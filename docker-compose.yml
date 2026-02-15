@@ -1,0 +1,85 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: lantern
+      POSTGRES_PASSWORD: lantern_dev
+      POSTGRES_DB: lantern_development
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U lantern -d lantern_development"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  web:
+    build: .
+    command: bash -lc "rm -f tmp/pids/server.pid && bundle install && bin/rails db:prepare && bin/rails server -b 0.0.0.0"
+    volumes:
+      - .:/rails
+      - bundle_cache:/usr/local/bundle
+      - audio_storage:/rails/storage/audio
+    ports:
+      - "3001:3000"
+    environment:
+      RAILS_ENV: development
+      DATABASE_URL: postgres://lantern:lantern_dev@db/lantern_development
+      REDIS_URL: redis://redis:6379/0
+      WHISPER_API_URL: http://whisper:5000/transcribe
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    stdin_open: true
+    tty: true
+
+  sidekiq:
+    build: .
+    command: bash -lc "bundle install && bundle exec sidekiq"
+    volumes:
+      - .:/rails
+      - bundle_cache:/usr/local/bundle
+      - audio_storage:/rails/storage/audio
+    environment:
+      RAILS_ENV: development
+      DATABASE_URL: postgres://lantern:lantern_dev@db/lantern_development
+      REDIS_URL: redis://redis:6379/0
+      WHISPER_API_URL: http://whisper:5000/transcribe
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  whisper:
+    build: ../transcription
+    volumes:
+      - audio_storage:/rails/storage/audio
+    environment:
+      WHISPER_MODEL: openai/whisper-base
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:5000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 120s
+
+volumes:
+  postgres_data:
+  redis_data:
+  audio_storage:
+  bundle_cache:

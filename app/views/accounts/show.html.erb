@@ -1,0 +1,191 @@
+<% content_for :title, "My Account" %>
+
+<%#
+  Screen 10: Account Management
+%>
+
+<div class="min-h-screen bg-[#FDF8F3]">
+  <!-- Header -->
+  <header class="bg-white border-b border-[#E8DFD0] py-4 px-4">
+    <div class="max-w-3xl mx-auto flex items-center justify-between">
+      <%= link_to dashboard_path, class: "flex items-center gap-2 text-sm text-[#6B6459] hover:text-[#1E2A4A]" do %>
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/>
+        </svg>
+        Back to dashboard
+      <% end %>
+      
+      <div class="flex items-center gap-2">
+        <span class="text-xl">🏮</span>
+        <span class="font-serif text-lg text-[#1E2A4A]">Lantern</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-3xl mx-auto px-4 py-10">
+    <h1 class="text-3xl font-serif text-[#1E2A4A] mb-8">My Account</h1>
+
+    <div class="space-y-8">
+      <!-- Account Info -->
+      <section class="card">
+        <h2 class="text-xl font-serif text-[#1E2A4A] mb-6">Account Information</h2>
+        
+        <%= form_with model: @user, url: account_path, method: :patch, class: "space-y-6" do |f| %>
+          <div class="space-y-2">
+            <%= f.label :name, class: "block text-sm font-medium text-[#1E2A4A]" %>
+            <%= f.text_field :name, class: "input", placeholder: "Your name" %>
+          </div>
+
+          <div class="space-y-2">
+            <%= f.label :email, class: "block text-sm font-medium text-[#1E2A4A]" %>
+            <%= f.email_field :email, class: "input" %>
+          </div>
+
+          <label class="flex items-center gap-3">
+            <%= f.check_box :notification_email, 
+                class: "w-5 h-5 rounded border-[#D4C5B0] text-[#E8A848] focus:ring-[#E8A848]" %>
+            <span class="text-[#2D2D2D]">Receive email notifications</span>
+          </label>
+
+          <div class="pt-4">
+            <%= f.submit "Save changes", class: "btn btn-primary" %>
+          </div>
+        <% end %>
+      </section>
+
+      <!-- My Lanterns -->
+      <section class="card">
+        <div class="flex items-center justify-between mb-6">
+          <h2 class="text-xl font-serif text-[#1E2A4A]">My Lanterns</h2>
+          <%= link_to new_lantern_path, class: "text-sm text-[#E8A848] hover:text-[#D4953D] font-medium" do %>
+            + Create new lantern
+          <% end %>
+        </div>
+        
+        <% if @memorials.any? %>
+          <div class="space-y-3">
+            <% @memorials.each do |memorial| %>
+              <%= link_to dashboard_path(memorial_id: memorial.id), 
+                  class: "flex items-center gap-4 p-4 bg-[#F5EDE3] rounded-xl hover:bg-[#E8DFD0] transition-colors" do %>
+                <% if memorial.photo_url.present? %>
+                  <img src="<%= memorial.photo_url %>" alt="" class="w-12 h-12 rounded-full object-cover">
+                <% else %>
+                  <div class="w-12 h-12 rounded-full bg-[#E8A848]/20 flex items-center justify-center">
+                    <span class="text-xl">🏮</span>
+                  </div>
+                <% end %>
+                <div class="flex-1">
+                  <p class="font-medium text-[#1E2A4A]"><%= memorial.name %></p>
+                  <p class="text-sm text-[#6B6459]">
+                    <%= memorial.memories.count %> memories • 
+                    <%= memorial.contributors.count %> contributors
+                  </p>
+                </div>
+                <svg class="w-5 h-5 text-[#6B6459]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
+                </svg>
+              <% end %>
+            <% end %>
+          </div>
+        <% else %>
+          <p class="text-[#6B6459]">You haven't created any lanterns yet.</p>
+        <% end %>
+      </section>
+
+      <!-- Change Password -->
+      <section class="card">
+        <h2 class="text-xl font-serif text-[#1E2A4A] mb-6">Change Password</h2>
+        
+        <%= form_with model: @user, url: account_path, method: :patch, class: "space-y-6" do |f| %>
+          <div class="space-y-2">
+            <%= f.label :current_password, class: "block text-sm font-medium text-[#1E2A4A]" %>
+            <%= f.password_field :current_password, class: "input", autocomplete: "current-password" %>
+          </div>
+
+          <div class="space-y-2">
+            <%= f.label :password, "New password", class: "block text-sm font-medium text-[#1E2A4A]" %>
+            <%= f.password_field :password, class: "input", autocomplete: "new-password" %>
+          </div>
+
+          <div class="space-y-2">
+            <%= f.label :password_confirmation, "Confirm new password", class: "block text-sm font-medium text-[#1E2A4A]" %>
+            <%= f.password_field :password_confirmation, class: "input", autocomplete: "new-password" %>
+          </div>
+
+          <div class="pt-4">
+            <%= f.submit "Update password", class: "btn btn-secondary" %>
+          </div>
+        <% end %>
+      </section>
+
+      <!-- Danger Zone -->
+      <section class="card">
+        <h2 class="text-xl font-serif text-[#E87461] mb-6">Danger Zone</h2>
+        
+        <div class="p-4 border-2 border-[#E87461]/30 rounded-xl bg-[#FEF2F2]">
+          <div class="flex items-start justify-between gap-4">
+            <div>
+              <p class="font-medium text-[#991B1B]">Delete my account</p>
+              <p class="text-sm text-[#B91C1C]">
+                Permanently delete your account and all associated lanterns. This cannot be undone.
+              </p>
+            </div>
+            <button type="button" onclick="confirmDeleteAccount()" 
+                    class="px-4 py-2 text-sm font-medium text-[#E87461] border border-[#E87461] rounded-lg hover:bg-[#E87461] hover:text-white transition-colors">
+              Delete
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Sign out -->
+      <div class="text-center">
+        <%= button_to destroy_user_session_path, method: :delete, 
+            class: "text-[#6B6459] hover:text-[#1E2A4A] text-sm" do %>
+          Sign out
+        <% end %>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- Delete account modal -->
+<div id="delete-account-modal" class="fixed inset-0 z-50 flex items-center justify-center px-4 hidden">
+  <div class="absolute inset-0 bg-[#1E2A4A]/50 backdrop-blur-sm" onclick="closeDeleteAccountModal()"></div>
+  <div class="relative bg-[#FDF8F3] rounded-2xl shadow-2xl max-w-md w-full p-8">
+    <h2 class="font-serif text-2xl text-[#1E2A4A] mb-4">Delete your account?</h2>
+    <p class="text-[#6B6459] mb-6">
+      This will permanently delete your account and all lanterns you've created.
+      All transcripts and biographies will be lost. This action cannot be undone.
+    </p>
+    
+    <%= form_with url: destroy_account_account_path, method: :delete, class: "space-y-4" do %>
+      <div class="space-y-2">
+        <label class="block text-sm font-medium text-[#1E2A4A]">
+          Type your email to confirm: <strong><%= @user.email %></strong>
+        </label>
+        <input type="email" name="confirm_email" required class="input">
+      </div>
+      
+      <div class="flex justify-end gap-3 pt-4">
+        <button type="button" onclick="closeDeleteAccountModal()" class="px-4 py-2 text-[#6B6459]">
+          Cancel
+        </button>
+        <button type="submit" 
+                class="px-6 py-2 bg-[#E87461] hover:bg-[#D15A47] text-white font-semibold rounded-lg">
+          Delete my account
+        </button>
+      </div>
+    <% end %>
+  </div>
+</div>
+
+<script>
+  function confirmDeleteAccount() {
+    document.getElementById('delete-account-modal').classList.remove('hidden');
+  }
+  
+  function closeDeleteAccountModal() {
+    document.getElementById('delete-account-modal').classList.add('hidden');
+  }
+</script>

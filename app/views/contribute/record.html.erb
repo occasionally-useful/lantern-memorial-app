@@ -1,0 +1,317 @@
+<% content_for :title, "Recording — #{@memorial.name}" %>
+
+<%#
+  Screen 6: Interview/Recording Session
+  CRITICAL: Calm and focused. Minimal UI.
+  Full viewport height, content centered, max width 600px
+%>
+
+<div class="min-h-screen flex flex-col bg-[#FDF8F3] paper-texture">
+  <!-- Top bar (minimal) -->
+  <header class="fixed top-0 left-0 right-0 z-20 px-4 py-3 bg-[#FDF8F3]/95 backdrop-blur-sm border-b border-[#E8DFD0]">
+    <div class="max-w-[600px] mx-auto flex items-center justify-between">
+      <span class="text-sm text-[#6B6459]"><%= @memorial.name %></span>
+      <div class="flex items-center gap-4">
+        <span id="session-timer" class="text-sm text-[#8B8178] hidden">00:00</span>
+        <button type="button" onclick="confirmExit()" class="p-2 rounded-lg hover:bg-[#E8DFD0] transition-colors">
+          <svg class="w-5 h-5 text-[#6B6459]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main content area -->
+  <main class="flex-1 flex flex-col items-center justify-center px-6 pt-20 pb-40">
+    <div class="w-full max-w-[600px] text-center">
+      
+      <!-- Question display -->
+      <div id="question-container" class="mb-12">
+        <p id="question-text" class="font-serif text-2xl sm:text-3xl text-[#1E2A4A] leading-relaxed">
+          What's your favorite memory of <%= @memorial.nickname || @memorial.name %>?
+        </p>
+      </div>
+
+      <!-- Recording status indicator -->
+      <div id="waveform-container" class="mb-8 flex justify-center items-end gap-1 h-16">
+        <% 12.times do |i| %>
+          <div class="waveform-bar w-2 bg-gradient-to-t from-[#E87461] to-[#E8A848] rounded-full transition-all duration-150"
+               style="height: 20%; animation-delay: <%= i * 0.05 %>s;"></div>
+        <% end %>
+      </div>
+
+      <!-- Listening indicator -->
+      <p id="listening-indicator" class="text-[#8B8178] text-sm mb-6 opacity-0 transition-opacity duration-300">
+        I'm listening...
+      </p>
+
+      <!-- Real-time transcription preview -->
+      <div id="transcription-preview" class="min-h-[80px] mb-8">
+        <p class="text-[#6B6459] text-lg italic opacity-70 leading-relaxed"></p>
+      </div>
+    </div>
+  </main>
+
+  <!-- Controls (bottom) -->
+  <div class="fixed bottom-0 left-0 right-0 z-20 px-6 py-8 bg-gradient-to-t from-[#FDF8F3] via-[#FDF8F3] to-transparent">
+    <div class="max-w-[600px] mx-auto text-center">
+      <!-- Main microphone button -->
+      <button type="button" id="mic-button" onclick="toggleRecording()"
+              class="w-20 h-20 mx-auto rounded-full bg-[#FDF8F3] border-4 border-[#E87461] 
+                     flex items-center justify-center
+                     hover:bg-[#E87461] hover:text-white
+                     focus:outline-none focus:ring-4 focus:ring-[#E87461]/30
+                     transition-all duration-300 group"
+              data-state="ready">
+        <svg id="mic-icon" class="w-8 h-8 text-[#E87461] group-hover:text-white transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z"/>
+        </svg>
+      </button>
+      
+      <p id="mic-label" class="mt-4 text-[#6B6459]">Tap to respond</p>
+
+      <!-- Take a break link -->
+      <button type="button" onclick="takeBreak()" class="mt-6 text-sm text-[#8B8178] hover:text-[#6B6459] underline">
+        Take a break
+      </button>
+    </div>
+  </div>
+
+  <!-- End of session modal (hidden by default) -->
+  <div id="end-session-modal" class="fixed inset-0 z-50 flex items-center justify-center px-4 hidden">
+    <div class="absolute inset-0 bg-[#1E2A4A]/50 backdrop-blur-sm" onclick="closeEndModal()"></div>
+    <div class="relative bg-[#FDF8F3] rounded-2xl shadow-2xl max-w-md w-full p-8 text-center">
+      <div class="text-5xl mb-6">🏮</div>
+      <h2 class="font-serif text-2xl text-[#1E2A4A] mb-3">Thank you for sharing</h2>
+      <p class="text-[#6B6459] mb-8">Your memories have been recorded and will be woven into <%= @memorial.name %>'s biography.</p>
+      
+      <div class="space-y-3">
+        <a href="<%= contribute_thank_you_path(@contributor.token) %>" 
+           class="block w-full py-3 px-6 bg-[#E8A848] hover:bg-[#D4953D] text-[#1E2A4A] font-semibold rounded-xl transition-colors">
+          End session
+        </a>
+        <button type="button" onclick="continueSession()" 
+                class="block w-full py-3 px-6 border-2 border-[#D4C5B0] text-[#6B6459] font-medium rounded-xl hover:bg-[#F5EDE3] transition-colors">
+          Continue for a few more questions
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Break modal -->
+  <div id="break-modal" class="fixed inset-0 z-50 flex items-center justify-center px-4 hidden">
+    <div class="absolute inset-0 bg-[#1E2A4A]/50 backdrop-blur-sm"></div>
+    <div class="relative bg-[#FDF8F3] rounded-2xl shadow-2xl max-w-md w-full p-8 text-center">
+      <div class="text-5xl mb-6">☕</div>
+      <h2 class="font-serif text-2xl text-[#1E2A4A] mb-3">Take your time</h2>
+      <p class="text-[#6B6459] mb-8">Your progress is saved. Come back whenever you're ready to continue.</p>
+      
+      <div class="space-y-3">
+        <button type="button" onclick="resumeSession()" 
+                class="block w-full py-3 px-6 bg-[#E8A848] hover:bg-[#D4953D] text-[#1E2A4A] font-semibold rounded-xl transition-colors">
+          I'm ready to continue
+        </button>
+        <a href="<%= contribute_thank_you_path(@contributor.token) %>" 
+           class="block w-full py-3 px-6 border-2 border-[#D4C5B0] text-[#6B6459] font-medium rounded-xl hover:bg-[#F5EDE3] transition-colors">
+          Save and exit for now
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+  /* Paper texture */
+  .paper-texture::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%' height='100%' filter='url(%23noise)'/%3E%3C/svg%3E");
+    opacity: 0.02;
+    pointer-events: none;
+  }
+
+  /* Waveform animation */
+  @keyframes waveform {
+    0%, 100% { height: 20%; }
+    50% { height: 100%; }
+  }
+
+  .recording .waveform-bar {
+    animation: waveform 0.8s ease-in-out infinite;
+  }
+
+  .recording .waveform-bar:nth-child(odd) {
+    animation-duration: 0.6s;
+  }
+
+  /* Recording state */
+  .recording #mic-button {
+    background-color: #E87461;
+    border-color: #E87461;
+  }
+
+  .recording #mic-button svg {
+    color: white;
+  }
+
+  .recording #mic-button::before {
+    content: '';
+    position: absolute;
+    inset: -8px;
+    border-radius: 50%;
+    border: 2px solid #E87461;
+    animation: pulse-ring 1.5s infinite;
+  }
+
+  @keyframes pulse-ring {
+    0% { transform: scale(1); opacity: 0.5; }
+    100% { transform: scale(1.3); opacity: 0; }
+  }
+
+  /* Typewriter effect */
+  @keyframes typewriter {
+    from { opacity: 0; transform: translateY(5px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .typewriter span {
+    opacity: 0;
+    display: inline-block;
+    animation: typewriter 0.3s ease forwards;
+  }
+
+  /* Reduced motion */
+  @media (prefers-reduced-motion: reduce) {
+    .waveform-bar,
+    .recording .waveform-bar {
+      animation: none;
+    }
+    
+    .recording #mic-button::before {
+      animation: none;
+      opacity: 0.3;
+    }
+
+    .typewriter span {
+      animation: none;
+      opacity: 1;
+    }
+  }
+</style>
+
+<script>
+  let isRecording = false;
+  let sessionStartTime = null;
+  let timerInterval = null;
+  let questionIndex = 0;
+  
+  const questions = [
+    "What's your favorite memory of <%= j @memorial.nickname || @memorial.name %>?",
+    "What made them laugh?",
+    "Tell me about a time they surprised you.",
+    "What advice did they give that stuck with you?",
+    "How would you describe them to someone who never met them?",
+    "What's something about them not everyone knew?",
+    "What do you miss most about them?",
+    "What would you want future generations to know about them?"
+  ];
+
+  function toggleRecording() {
+    const button = document.getElementById('mic-button');
+    const label = document.getElementById('mic-label');
+    const container = document.body;
+    const indicator = document.getElementById('listening-indicator');
+    
+    if (!isRecording) {
+      // Start recording
+      isRecording = true;
+      container.classList.add('recording');
+      label.textContent = 'Tap when finished';
+      indicator.classList.remove('opacity-0');
+      indicator.classList.add('opacity-100');
+      
+      if (!sessionStartTime) {
+        sessionStartTime = Date.now();
+        startTimer();
+      }
+      
+      // TODO: Actual recording API integration
+    } else {
+      // Stop recording
+      isRecording = false;
+      container.classList.remove('recording');
+      label.textContent = 'Tap to respond';
+      indicator.classList.remove('opacity-100');
+      indicator.classList.add('opacity-0');
+      
+      // Move to next question after a pause
+      setTimeout(nextQuestion, 1500);
+    }
+  }
+
+  function nextQuestion() {
+    questionIndex++;
+    
+    if (questionIndex >= questions.length) {
+      // Show end session modal
+      document.getElementById('end-session-modal').classList.remove('hidden');
+    } else {
+      // Animate new question with typewriter effect
+      const questionText = document.getElementById('question-text');
+      questionText.innerHTML = '';
+      
+      const text = questions[questionIndex];
+      text.split('').forEach((char, i) => {
+        const span = document.createElement('span');
+        span.textContent = char;
+        span.style.animationDelay = `${i * 0.02}s`;
+        questionText.appendChild(span);
+      });
+      questionText.classList.add('typewriter');
+    }
+  }
+
+  function startTimer() {
+    const timerEl = document.getElementById('session-timer');
+    
+    timerInterval = setInterval(() => {
+      const elapsed = Math.floor((Date.now() - sessionStartTime) / 1000);
+      const minutes = Math.floor(elapsed / 60);
+      const seconds = elapsed % 60;
+      
+      timerEl.textContent = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+      
+      // Show timer after 5 minutes
+      if (elapsed > 300) {
+        timerEl.classList.remove('hidden');
+      }
+    }, 1000);
+  }
+
+  function takeBreak() {
+    if (isRecording) toggleRecording();
+    document.getElementById('break-modal').classList.remove('hidden');
+  }
+
+  function resumeSession() {
+    document.getElementById('break-modal').classList.add('hidden');
+  }
+
+  function closeEndModal() {
+    document.getElementById('end-session-modal').classList.add('hidden');
+  }
+
+  function continueSession() {
+    closeEndModal();
+    // Reset to show more questions
+    questionIndex = Math.max(0, questions.length - 3);
+  }
+
+  function confirmExit() {
+    if (confirm('Are you sure you want to exit? Your progress is saved.')) {
+      window.location.href = '<%= contribute_thank_you_path(@contributor.token) %>';
+    }
+  }
+</script>

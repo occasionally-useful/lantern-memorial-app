@@ -1,0 +1,224 @@
+<% content_for :title, "Create Account" %>
+
+<%# 
+  Refined Sign Up — Lantern Memorial Biographies
+  
+  Design philosophy: A warm invitation to begin something meaningful.
+  Families are taking a significant step — honor that with care.
+  
+  - Welcoming but not overwhelming
+  - Clear, simple form
+  - Gentle guidance
+  - Trust through transparency
+%>
+
+<div class="min-h-screen flex flex-col">
+  <!-- Twilight gradient background -->
+  <div class="fixed inset-0 bg-gradient-to-b from-[#1E2A4A] via-[#263654] to-[#2D3F66]"></div>
+  
+  <!-- Subtle ambient glow -->
+  <div class="fixed inset-0 pointer-events-none">
+    <div class="absolute top-0 left-1/2 -translate-x-1/2 w-[600px] h-[400px] 
+                bg-gradient-radial from-[#E8A848]/20 via-[#E8A848]/5 to-transparent 
+                rounded-full blur-3xl"></div>
+  </div>
+
+  <!-- Main content -->
+  <div class="relative z-10 flex-1 flex items-center justify-center px-4 py-12 sm:px-6">
+    <div class="w-full max-w-[420px]">
+      
+      <!-- Header -->
+      <header class="text-center mb-10">
+        <!-- Lantern icon with gentle glow -->
+        <div class="inline-flex items-center justify-center mb-6">
+          <span class="text-5xl lantern-glow" role="img" aria-label="Lantern">🏮</span>
+        </div>
+        
+        <h1 class="font-serif text-[2rem] sm:text-[2.25rem] text-[#FDF8F3] mb-3 leading-tight">
+          Begin your memorial
+        </h1>
+        <p class="text-[#F5D89A]/90 text-lg max-w-sm mx-auto">
+          Create an account to start preserving the stories that matter most
+        </p>
+      </header>
+
+      <!-- Form card -->
+      <div class="bg-[#FDF8F3] rounded-2xl shadow-2xl shadow-black/20 overflow-hidden">
+        <!-- Warm accent bar -->
+        <div class="h-1 bg-gradient-to-r from-[#E8A848] via-[#F5D89A] to-[#E8A848]"></div>
+        
+        <div class="p-8 sm:p-10">
+          <%= form_for(resource, as: resource_name, url: registration_path(resource_name),
+                       html: { class: "space-y-6", "aria-label": "Create account form" }) do |f| %>
+            
+            <%# Error messages with refined styling %>
+            <% if resource.errors.any? %>
+              <div class="p-4 bg-[#FEF2F2] border border-[#FECACA] rounded-xl" role="alert">
+                <div class="flex items-start gap-3">
+                  <svg class="w-5 h-5 text-[#DC2626] mt-0.5 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                    <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd"/>
+                  </svg>
+                  <div>
+                    <p class="text-sm font-medium text-[#991B1B]">Please fix the following:</p>
+                    <ul class="mt-1 text-sm text-[#B91C1C] list-disc list-inside">
+                      <% resource.errors.full_messages.each do |message| %>
+                        <li><%= message %></li>
+                      <% end %>
+                    </ul>
+                  </div>
+                </div>
+              </div>
+            <% end %>
+
+            <!-- Email field -->
+            <div class="space-y-2">
+              <%= f.label :email, class: "block text-sm font-medium text-[#1E2A4A]" do %>
+                Email address
+              <% end %>
+              <%= f.email_field :email, 
+                  autofocus: true, 
+                  autocomplete: "email",
+                  required: true,
+                  "aria-required": "true",
+                  "aria-describedby": "email-hint",
+                  class: "w-full px-4 py-3.5 bg-white border border-[#D4C5B0] rounded-xl 
+                          text-[#1E2A4A] placeholder-[#8B8178]
+                          focus:border-[#E8A848] focus:ring-2 focus:ring-[#E8A848]/20 
+                          focus:outline-none transition-colors duration-200",
+                  placeholder: "you@example.com" %>
+              <p id="email-hint" class="text-xs text-[#8B8178] mt-1.5">
+                We'll send you a confirmation email
+              </p>
+            </div>
+
+            <!-- Password field -->
+            <div class="space-y-2">
+              <%= f.label :password, class: "block text-sm font-medium text-[#1E2A4A]" do %>
+                Create a password
+              <% end %>
+              <%= f.password_field :password, 
+                  autocomplete: "new-password",
+                  required: true,
+                  "aria-required": "true",
+                  "aria-describedby": "password-requirements",
+                  minlength: @minimum_password_length,
+                  class: "w-full px-4 py-3.5 bg-white border border-[#D4C5B0] rounded-xl 
+                          text-[#1E2A4A] placeholder-[#8B8178]
+                          focus:border-[#E8A848] focus:ring-2 focus:ring-[#E8A848]/20 
+                          focus:outline-none transition-colors duration-200",
+                  placeholder: "Choose a secure password" %>
+              <% if @minimum_password_length %>
+                <p id="password-requirements" class="text-xs text-[#8B8178] mt-1.5">
+                  At least <%= @minimum_password_length %> characters
+                </p>
+              <% end %>
+            </div>
+
+            <!-- Password confirmation field -->
+            <div class="space-y-2">
+              <%= f.label :password_confirmation, class: "block text-sm font-medium text-[#1E2A4A]" do %>
+                Confirm password
+              <% end %>
+              <%= f.password_field :password_confirmation, 
+                  autocomplete: "new-password",
+                  required: true,
+                  "aria-required": "true",
+                  class: "w-full px-4 py-3.5 bg-white border border-[#D4C5B0] rounded-xl 
+                          text-[#1E2A4A] placeholder-[#8B8178]
+                          focus:border-[#E8A848] focus:ring-2 focus:ring-[#E8A848]/20 
+                          focus:outline-none transition-colors duration-200",
+                  placeholder: "Re-enter your password" %>
+            </div>
+
+            <!-- Submit button -->
+            <div class="pt-2">
+              <%= f.submit "Create account", 
+                  class: "w-full py-4 px-6 bg-[#E8A848] hover:bg-[#D4953D] 
+                          text-[#1E2A4A] font-semibold text-lg rounded-xl
+                          shadow-lg shadow-[#E8A848]/30
+                          focus:outline-none focus:ring-2 focus:ring-[#1E2A4A] focus:ring-offset-2 focus:ring-offset-[#FDF8F3]
+                          transform hover:translate-y-[-1px] active:translate-y-0
+                          transition-all duration-200 cursor-pointer" %>
+            </div>
+
+            <!-- Terms note (subtle, not overwhelming) -->
+            <p class="text-xs text-center text-[#8B8178] leading-relaxed">
+              By creating an account, you agree to our 
+              <%= link_to "Terms of Service", "#", class: "text-[#6B6459] underline decoration-[#D4C5B0] hover:text-[#1E2A4A] hover:decoration-[#1E2A4A]" %>
+              and 
+              <%= link_to "Privacy Policy", "#", class: "text-[#6B6459] underline decoration-[#D4C5B0] hover:text-[#1E2A4A] hover:decoration-[#1E2A4A]" %>.
+            </p>
+          <% end %>
+        </div>
+        
+        <!-- Footer -->
+        <div class="px-8 sm:px-10 py-6 bg-[#F5EDE0] border-t border-[#E8DFD0]">
+          <p class="text-center text-[#6B6459]">
+            Already have an account? 
+            <%= link_to "Sign in", new_session_path(resource_name),
+                class: "text-[#1E2A4A] font-semibold hover:text-[#E8A848] transition-colors ml-1" %>
+          </p>
+        </div>
+      </div>
+
+      <!-- Trust footer -->
+      <footer class="mt-8 text-center space-y-3">
+        <p class="text-[#F5D89A]/60 text-sm flex items-center justify-center gap-2">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" 
+                  d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
+          </svg>
+          <span>Your memories are encrypted and secure</span>
+        </p>
+        
+        <!-- What to expect (progressive disclosure) -->
+        <p class="text-[#F5D89A]/40 text-xs max-w-xs mx-auto">
+          After signing up, you'll create your first memorial and invite family to share memories
+        </p>
+      </footer>
+    </div>
+  </div>
+</div>
+
+<style>
+  /* Radial gradient support */
+  .bg-gradient-radial {
+    background: radial-gradient(ellipse at center, var(--tw-gradient-from), var(--tw-gradient-via), var(--tw-gradient-to));
+  }
+  
+  /* Gentle lantern glow animation */
+  @keyframes lantern-warmth {
+    0%, 100% { 
+      filter: drop-shadow(0 0 12px rgba(232, 168, 72, 0.4));
+      transform: scale(1);
+    }
+    50% { 
+      filter: drop-shadow(0 0 20px rgba(232, 168, 72, 0.6));
+      transform: scale(1.02);
+    }
+  }
+  
+  .lantern-glow {
+    animation: lantern-warmth 4s ease-in-out infinite;
+    display: inline-block;
+  }
+  
+  /* Respect reduced motion preferences */
+  @media (prefers-reduced-motion: reduce) {
+    .lantern-glow {
+      animation: none;
+      filter: drop-shadow(0 0 12px rgba(232, 168, 72, 0.4));
+    }
+  }
+  
+  /* Smooth focus transitions */
+  input {
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  }
+  
+  /* Custom checkbox styling */
+  input[type="checkbox"]:checked {
+    background-color: #E8A848;
+    border-color: #E8A848;
+  }
+</style>
